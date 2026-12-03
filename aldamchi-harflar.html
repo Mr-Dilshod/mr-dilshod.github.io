@@ -517,7 +517,7 @@ function renderLines(S, box) {
     const card = el("div", "card");
     const row = el("div", "qrow"); row.append(el("span", "num", (i + 1) + "."));
     const lb = el("button", "word sentence", SPEAKER + "<span></span>"); lb.type = "button";
-    lb.lastChild.innerHTML = line.replace(/(x|ow|ew|qu|lk|lm)/gi, "<b>$1</b>");
+    lb.lastChild.innerHTML = line.replace(/(b|d|x)/gi, "<b>$1</b>");
     lb.addEventListener("click", () => speak(line, lb));
     row.append(lb); card.append(row);
     const ctr = el("div", "opts");
