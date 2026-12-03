@@ -2,7 +2,7 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
-<meta name="ver" content="2026-12-03b">
+<meta name="ver" content="2026-12-03c">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
@@ -112,6 +112,7 @@ footer button { background: none; border: 0; padding: 0; color: inherit; text-de
 .word.sentence { font-size: 1.35rem; font-weight: 400; text-align: left; }
 @media (max-width: 480px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } nav { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .tile { transition: none; } }
+.steppic svg { display: block; width: 100%; max-width: 320px; height: auto; margin: 12px auto 4px; }
 </style>
 <style id="blog-look">
 /* Ⓓ English blog look (sajqaliruizamin.blogspot.com/p/reading.html): lavender page, purple hero, white cards with a purple edge */
@@ -168,6 +169,7 @@ footer .sig b{font:600 16px var(--mark);color:var(--ink)}
 .opt.right,.done{color:var(--ink)}
 .all{color:var(--accent)}
 @media (max-width:359px){.card .word{font-size:1.3rem;padding:4px 10px}.tile{font-size:1.3rem}}
+.steppic svg { display: block; width: 100%; max-width: 320px; height: auto; margin: 12px auto 4px; }
 </style>
 </head>
 <body>
@@ -219,15 +221,15 @@ const SHEETS = [
   { title: "Qoida", type: "steps",
     tip: "«Keyingisi»ni bosing, oʻqing va tinglang. Mushtlar haqida oʻqisangiz, qoʻlingiz bilan qilib koʻring!",
     steps: [
-      { big: "🃏 Aldamchi harflar", text: "Baʼzi harflar bizni aldaydi. <b>b</b> va <b>d</b> egizaklarga oʻxshaydi, <b>p</b> va <b>q</b> ham. <b>x</b>, <b>c</b>, <b>u</b> oʻzbekchadagidek oʻqilmaydi. <b>y</b>, <b>H</b>, <b>P</b>, <b>B</b> esa rus harflariga oʻxshaydi. Bugun ularni farqlashni oʻrganamiz!", say: "" },
-      { big: "bed 🛏️", text: "Mushtlaringizni tuging, bosh barmoqlarni yuqoriga koʻtaring, mushtlarni yonma-yon qoʻying. Chap qoʻl — <b>b</b>, oʻng qoʻl — <b>d</b>. Karavot chiqdi: <span class='en'>bed</span>! <b>b</b> doim chapda, <b>d</b> oʻngda.", say: "bed" },
+      { big: "🃏 Aldamchi harflar", text: "Baʼzi harflar bizni aldaydi. <b>b</b> va <b>d</b> egizaklarga oʻxshaydi, <b>p</b> va <b>q</b> ham. <b>x</b>, <b>c</b>, <b>u</b> oʻzbek tilidagi kabi oʻqilmaydi. <b>y</b>, <b>H</b>, <b>P</b>, <b>B</b> esa rus harflariga oʻxshaydi. Bugun ularni farqlashni oʻrganamiz!", say: "" },
+      { big: "bed 🛏️", text: "Mushtlaringizni tuging, bosh barmoqlarni yuqoriga koʻtaring, mushtlarni yonma-yon qoʻying. Chap qoʻl — <b>b</b>, oʻng qoʻl — <b>d</b>. Karavot chiqdi: <span class='en'>bed</span>! <b>b</b> doim chapda, <b>d</b> oʻngda.", say: "bed", pic: "<svg viewBox='0 0 340 226' role='img' aria-label='b d'><g fill='#f6c9a0' stroke='#9a6a48' stroke-width='3' stroke-linejoin='round'><rect x='58' y='176' width='56' height='46' rx='10'/><rect x='36' y='84' width='98' height='102' rx='34'/><rect x='40' y='16' width='30' height='96' rx='15'/></g><g fill='none' stroke='#9a6a48' stroke-width='3' stroke-linecap='round'><path d='M98 110 H132'/><path d='M98 135 H132'/><path d='M98 160 H132'/></g><g fill='#fde3cf' stroke='#9a6a48' stroke-width='2'><rect x='46' y='22' width='18' height='16' rx='6'/></g><g fill='#f6c9a0' stroke='#9a6a48' stroke-width='3' stroke-linejoin='round'><rect x='226' y='176' width='56' height='46' rx='10'/><rect x='206' y='84' width='98' height='102' rx='34'/><rect x='270' y='16' width='30' height='96' rx='15'/></g><g fill='none' stroke='#9a6a48' stroke-width='3' stroke-linecap='round'><path d='M242 110 H208'/><path d='M242 135 H208'/><path d='M242 160 H208'/></g><g fill='#fde3cf' stroke='#9a6a48' stroke-width='2'><rect x='276' y='22' width='18' height='16' rx='6'/></g><g font-family='Georgia,serif' font-weight='700' font-size='64' text-anchor='middle' fill='var(--accent)'><g stroke='#f6c9a0' stroke-width='9' paint-order='stroke'><text x='84' y='162'>b</text><text x='256' y='162'>d</text></g><text x='170' y='128'>e</text></g><path d='M70 70 H270' stroke='var(--accent)' stroke-width='5' stroke-linecap='round' stroke-dasharray='2 10' fill='none'/></svg>" },
       { big: "b: avval tayoqcha", text: "<b>b</b> shunday yoziladi: avval tayoqcha, keyin oʻng tomonda qorincha. Beysboldagidek: avval bita, keyin toʻp 🏏⚽. <span class='en'>ball</span> — toʻp, <span class='en'>big</span> — katta, <span class='en'>bus</span> — avtobus.", say: "ball" },
       { big: "d: avval qorincha", text: "<b>d</b>: avval qorincha, keyin tayoqcha. Alifboda <b>c</b> harfi <b>d</b> dan oldin keladi: <b>c</b> yozing, tayoqcha qoʻshing, <b>d</b> boʻladi! <span class='en'>dog</span> — it, <span class='en'>dad</span> — dada, <span class='en'>desk</span> — parta.", say: "dog" },
       { big: "p va q 🪞", text: "<b>p</b> va <b>q</b> ham koʻzgudagidek, faqat tayoqchasi pastga qaragan. <b>p</b> — «p»: <span class='en'>pen</span> — ruchka, <span class='en'>pizza</span> — pitsa. <b>q</b> deyarli doim <b>u</b> bilan keladi va «kw» oʻqiladi: <span class='en'>queen</span> — qirolicha. Oʻzbekcha «q» emas!", say: "queen" },
       { big: "x = «ks»", text: "Inglizcha <b>x</b> — oʻzbekcha «x» emas, «ks»! <span class='en'>box</span> — quti, «boks». <span class='en'>six</span> — olti, <span class='en'>fox</span> — tulki. Oʻzbekcha «x» ga oʻxshash tovushni inglizlar <b>h</b> bilan yozadi, lekin u yumshoq, iliq: <span class='en'>hat</span> — shlyapa (3 qadamni eslang).", say: "box" },
-      { big: "c: «k» yoki «s»", text: "<b>c</b> koʻpincha «k» oʻqiladi: <span class='en'>cat</span> — mushuk, <span class='en'>cake</span> — tort. Faqat e, i, y oldida «s»: <span class='en'>city</span> — shahar. <b>ch</b> esa xuddi oʻzbekchadagidek: <span class='en'>chair</span> — stul.", say: "cat" },
+      { big: "c: «k» yoki «s»", text: "<b>c</b> koʻpincha «k» oʻqiladi: <span class='en'>cat</span> — mushuk, <span class='en'>cake</span> — tort. Faqat e, i, y oldida «s»: <span class='en'>city</span> — shahar. <b>ch</b> esa xuddi oʻzbek tilidagi kabi: <span class='en'>chair</span> — stul.", say: "cat" },
       { big: "u: «u» emas!", text: "<b>u</b> koʻpincha «a» ga yaqin oʻqiladi: <span class='en'>bus</span> — «bas», <span class='en'>cup</span> — chashka, «kap», <span class='en'>sun</span> — quyosh, «san». «Bus» desangiz, inglizlar sizni tushunmay qolishi mumkin 😄", say: "bus" },
-      { big: "y ≠ ruscha у", text: "Rus tilini oʻqiysizmi? Ehtiyot boʻling! Inglizcha <b>y</b> ruscha <b>у</b> ga oʻxshaydi, lekin «u» emas. Soʻz boshida <b>y</b> oʻzbekchadagidek «y»: <span class='en'>yes</span> — ha, «ues» emas. <span class='en'>you</span> — sen, <span class='en'>yellow</span> — sariq. Soʻz oxirida «ay» yoki «i»: <span class='en'>my</span> — mening, <span class='en'>happy</span> — baxtli.", say: "yes" },
+      { big: "y ≠ ruscha у", text: "Rus tilini oʻqiysizmi? Ehtiyot boʻling! Inglizcha <b>y</b> ruscha <b>у</b> ga oʻxshaydi, lekin «u» emas. Soʻz boshida <b>y</b> oʻzbek tilidagi kabi «y»: <span class='en'>yes</span> — ha, «ues» emas. <span class='en'>you</span> — sen, <span class='en'>yellow</span> — sariq. Soʻz oxirida «ay» yoki «i»: <span class='en'>my</span> — mening, <span class='en'>happy</span> — baxtli.", say: "yes" },
       { big: "H, P, B ≠ ruscha Н, Р, В", text: "Rus harflariga oʻxshaydi, lekin boshqacha oʻqiladi: <b>H</b> — «n» emas, iliq «h»: <span class='en'>hello</span> — salom. <b>P</b> — «r» emas, «p»: <span class='en'>pen</span>. <b>B</b> — «v» emas, «b»: <span class='en'>bus</span>. Kichik <b>n</b> ruscha п ga oʻxshaydi, lekin «n»: <span class='en'>no</span> — yoʻq. <b>r</b> esa г ga oʻxshaydi, lekin «r»: <span class='en'>red</span> — qizil.", say: "hello" },
       { big: "🕵️ Izquvar boʻling", text: "Inglizcha soʻzda tanish harfni koʻrdingizmi? Bir soniya toʻxtang va oʻzingizdan soʻrang: bu harf <b>inglizchada</b> qanday oʻqiladi? Sinab koʻring: <span class='en'>Happy birthday, dad!</span>", say: "Happy birthday, dad!" }
     ] },
@@ -395,7 +397,7 @@ function renderSteps(S, box) {
     const big = el(st.say ? "button" : "span", "word" + (st.say ? "" : " plain"), (st.say ? SPEAKER : "") + "<span></span>");
     big.lastChild.textContent = st.big;
     if (st.say) { big.type = "button"; big.setAttribute("aria-label", "Tinglash: " + st.say); big.addEventListener("click", () => speak(st.say, big)); }
-    top.append(big); card.append(top, el("p", "steptext", st.text)); list.append(card);
+    top.append(big); card.append(top, el("p", "steptext", st.text)); if (st.pic) card.append(el("div", "steppic", st.pic)); list.append(card);
     save(i, true);
   }
   for (let i = 0; i < Math.max(1, shown); i++) add(i);
@@ -604,7 +606,8 @@ render();
 (function(){try{if(!/^https?:/.test(location.protocol))return;var v=document.querySelector('meta[name="ver"]').content;
 fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=/<meta name="ver" content="([^"]+)"/.exec(t);
 if(m&&m[1]!==v)location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash)}).catch(function(){})}catch(e){}})();</script>
-<style>.tile .tw,.tile,.card .word{overflow-wrap:normal;word-break:normal}</style>
+<style>.tile .tw,.tile,.card .word{overflow-wrap:normal;word-break:normal}.steppic svg { display: block; width: 100%; max-width: 320px; height: auto; margin: 12px auto 4px; }
+</style>
 <script>/* big phone text or a narrow phone: a long word gets a little smaller instead of breaking in the middle */
 (function () {
   var busy = false;
