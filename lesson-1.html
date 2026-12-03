@@ -729,7 +729,7 @@ function askPassed(name, n, done) {
   var t = setTimeout(function () { t = null; done("net"); }, 20000);
   fetch(u + "?check=1&lesson=" + n + "&name=" + encodeURIComponent(name) + "&t=" + Date.now()).then(function (r) { return r.text(); }).then(function (x) {
     if (!t) return; clearTimeout(t); var j = null; try { j = JSON.parse(x); } catch (e) {}
-    done(j && typeof j.ok === "boolean" ? j.ok : "unknown"); /* an older Drive code can't answer: let the student in */
+    done(j && typeof j.ok === "boolean" ? j.ok : "net"); /* no clear yes or no from the Drive (an error page): ask the student to try again, never let in */
   }, function () { if (!t) return; clearTimeout(t); done("net"); });
 }
 
