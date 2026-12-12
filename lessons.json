@@ -152,6 +152,18 @@
             "🗣️ My phone call"
           ],
           "url": "https://mr-dilshod.github.io/lesson-12.html"
+        },
+        {
+          "number": 13,
+          "title": "Writing",
+          "page": "Student's Book p. 17",
+          "chips": [
+            "✉️ An informal email",
+            "👋 Hello! … Write soon!",
+            "✂️ I'm, I've, he's",
+            "✍️ My email"
+          ],
+          "url": "https://mr-dilshod.github.io/lesson-13.html"
         }
       ]
     }
