@@ -100,11 +100,23 @@ label.btn input{display:none}
     if (!who && (old || small || shot) || small && old) parts.unshift("⚠ check");
     return parts.join(" · ");
   }
+  /* the photo's fingerprint: the Drive notes it when the same photo comes again */
+  function photoKey(f, cam, done) {
+    var ek = cam && cam.taken ? "t:" + ((cam.make || "") + (cam.model || "")).replace(/\s+/g, "") + "@" + String(cam.taken).replace(/\D/g, "") : "";
+    var sent = false, fin = function (h) { if (sent) return; sent = true; done([h ? "h:" + h : "", ek].filter(Boolean).join(" ")); };
+    try {
+      if (!(window.crypto && crypto.subtle && f.arrayBuffer)) throw 0;
+      f.arrayBuffer().then(function (b) { return crypto.subtle.digest("SHA-256", b); }).then(function (d) {
+        fin(Array.prototype.slice.call(new Uint8Array(d), 0, 12).map(function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""));
+      }, function () { fin(""); });
+      setTimeout(function () { fin(""); }, 6000);
+    } catch (e) { fin(""); }
+  }
   function pick(inp) {
     var f = inp.files[0]; inp.value = ""; if (!f) return;
-    exifCam(f, function (cam) { shoot(f, cam); });
+    exifCam(f, function (cam) { photoKey(f, cam, function (fp) { shoot(f, cam, fp); }); });
   }
-  function shoot(f, cam) {
+  function shoot(f, cam, fp) {
     var u = URL.createObjectURL(f), im = new Image(), line = $("sent");
     im.onerror = function () { line.hidden = false; line.className = "box bad"; line.textContent = "This picture can't be opened. Try again."; };
     im.onload = function () {
@@ -113,7 +125,7 @@ label.btn input{display:none}
       var data = c.toDataURL("image/jpeg", .8); $("prev").src = data; $("prev").hidden = false;
       $("take").hidden = true; $("more").hidden = false;
       line.hidden = false; line.className = "box ok"; line.textContent = "Sending to Mr. Dilshod…";
-      var body = { kind: "voice", id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), lesson: job.l, name: safe(job.n) || "No name", file: (safe(job.n) || "No name") + " - " + safe(job.t) + " - " + stamp() + ".jpg", mime: "image/jpeg", info: photoNote(f, im.width, im.height, cam), audio: data.split(",")[1] };
+      var body = { kind: "voice", id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), lesson: job.l, name: safe(job.n) || "No name", file: (safe(job.n) || "No name") + " - " + safe(job.t) + " - " + stamp() + ".jpg", mime: "image/jpeg", info: photoNote(f, im.width, im.height, cam), fp: fp || "", audio: data.split(",")[1] };
       fetch(job.u, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
         .then(function () { line.textContent = "✓ Sent to Mr. Dilshod. You can close this page."; },
               function () { line.className = "box bad"; line.textContent = "No internet. Connect and take the photo again."; $("take").hidden = false; $("more").hidden = true; });

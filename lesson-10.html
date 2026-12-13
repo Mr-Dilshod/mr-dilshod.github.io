@@ -464,6 +464,19 @@ function photoNote(f, w, h, cam) {
   if (!who && (old || small || shot) || small && old) parts.unshift("⚠ check");
   return parts.join(" · ");
 }
+/* a fingerprint of the photo, so the Drive can tell when the same photo comes again (to another lesson or from another student):
+   h: the file itself (an exact copy), t: the camera and the second it was taken (a copy the phone saved again) */
+function photoKey(f, cam, done) {
+  var ek = cam && cam.taken ? "t:" + ((cam.make || "") + (cam.model || "")).replace(/\s+/g, "") + "@" + String(cam.taken).replace(/\D/g, "") : "";
+  var sent = false, fin = function (h) { if (sent) return; sent = true; done([h ? "h:" + h : "", ek].filter(Boolean).join(" ")); };
+  try {
+    if (!(window.crypto && crypto.subtle && f.arrayBuffer)) throw 0;
+    f.arrayBuffer().then(function (b) { return crypto.subtle.digest("SHA-256", b); }).then(function (d) {
+      fin(Array.prototype.slice.call(new Uint8Array(d), 0, 12).map(function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""));
+    }, function () { fin(""); });
+    setTimeout(function () { fin(""); }, 6000);
+  } catch (e) { fin(""); }
+}
 function blockPhoto(b, id, scr) {
   /* A photo of notebook or Workbook work goes to the teacher's Drive. */
   var box = el("div", "block"), lab = el("label", "btn photo" + (st.r[id] ? " alt" : "")), inp = el("input"), prev = el("img", "thumb"), line = el("p", "sent");
@@ -481,9 +494,9 @@ function blockPhoto(b, id, scr) {
   };
   function next() {
     var f = queue.shift(); if (!f) return;
-    exifCam(f, function (cam) { shoot(f, cam); });
+    exifCam(f, function (cam) { photoKey(f, cam, function (fp) { shoot(f, cam, fp); }); });
   }
-  function shoot(f, cam) {
+  function shoot(f, cam, fp) {
     var before = pages();
     var u = URL.createObjectURL(f), im = new Image();
     im.onerror = function () { line.hidden = false; line.textContent = "This picture can't be opened. Try again."; };
@@ -494,7 +507,7 @@ function blockPhoto(b, id, scr) {
         prev.src = c.toDataURL("image/jpeg", .6); prev.hidden = false; st.r[id] = "done"; save(); good(); lab.classList.add("alt"); var vp = box.querySelector(".qrbox .btn.alt"); if (vp) vp.hidden = true;
         lab.firstChild.textContent = again;
         if (b.pages) { st.r[id + "#"] = before + 1; save(); }
-        if (collectUrl()) sendVoice(blob, b.task || LESSON.screens[st.i].title, line, b.pages ? function () { line.textContent = "✓ Pages sent: " + pages() + ". Is there one more page? Add it."; } : null, photoNote(f, im.width, im.height, cam));
+        if (collectUrl()) sendVoice(blob, b.task || LESSON.screens[st.i].title, line, b.pages ? function () { line.textContent = "✓ Pages sent: " + pages() + ". Is there one more page? Add it."; } : null, photoNote(f, im.width, im.height, cam), fp);
         else { line.hidden = false; line.textContent = b.pages ? "✓ Pages: " + pages() : "✓ Your photo is done."; }
         scr.update();
         setTimeout(next, 400);
@@ -685,13 +698,13 @@ function stamp() { var d = new Date(), p = function (n) { return String(n).padSt
 /* letters of any language stay in file names; old browsers without \p{} get a simpler rule instead of breaking the whole lesson */
 var SAFE_RE = (function () { try { return new RegExp("[^\\p{L}\\p{N} .,'-]", "gu"); } catch (e) { return /[^A-Za-z0-9\u00C0-\u024F\u02BB\u02BC\u0400-\u04FF .,'-]/g; } })();
 function safe(s) { return String(s).replace(/[\\/:*?"<>|]/g, " ").replace(SAFE_RE, "").replace(/\s+/g, " ").trim(); }
-function sendVoice(blob, where, line, done, info) {
+function sendVoice(blob, where, line, done, info, fp) {
   if (!collectUrl()) return;
   line.hidden = false; line.textContent = "Sending to Mr. Dilshod…";
   var fr = new FileReader();
   fr.onload = function () {
     var given = /\.([a-zA-Z0-9]{2,5})$/.exec(blob.name || ""), mime = (blob.type || (given ? "application/octet-stream" : "audio/webm")).split(";")[0], ext = given ? given[1].toLowerCase() : mime.indexOf("jpeg") > -1 ? "jpg" : mime.indexOf("mp4") > -1 ? "m4a" : "webm";
-    outbox.push({ data: { kind: "voice", lesson: LESSON.number, name: safe(st.name) || "No name", file: safe(st.name) + " - " + safe(where) + " - " + stamp() + "." + ext, mime: mime, info: info || "", audio: String(fr.result).split(",")[1] },
+    outbox.push({ data: { kind: "voice", lesson: LESSON.number, name: safe(st.name) || "No name", file: safe(st.name) + " - " + safe(where) + " - " + stamp() + "." + ext, mime: mime, info: info || "", fp: fp || "", audio: String(fr.result).split(",")[1] },
       ok: function () { line.textContent = "✓ Sent to Mr. Dilshod"; if (done) done(); }, fail: function () { line.textContent = "No internet. It will be sent when you are back online."; } });
     flush();
   };
@@ -1043,8 +1056,25 @@ var APPS_SCRIPT = [
 "  urls.forEach(function (u, i) { b.setLinkUrl(at, at + parts[i].length, u); at += parts[i].length + 3; });",
 "  cell.setValue(''); cell.setRichTextValue(b.build());",
 "}",
+"/* the same photo again? Each photo leaves its fingerprint in the hidden Photo IDs tab; a match from another lesson, task or student goes into Check */",
+"function sameAs_(ss, d, task) {",
+"  var sh = ss.getSheetByName('Photo IDs');",
+"  if (!sh) { sh = ss.insertSheet('Photo IDs', 0); sh.getRange(1, 1, 1, 5).setValues([['Key', 'Name', 'Lesson', 'Task', 'Time']]); sh.hideSheet(); }",
+"  var keys = String(d.fp).split(' ').filter(String), last = sh.getLastRow(), seen = null;",
+"  if (!keys.length) return '';",
+"  if (last >= 2) {",
+"    var v = sh.getRange(2, 1, last - 1, 4).getValues();",
+"    for (var i = v.length - 1; i >= 0 && !seen; i--) if (keys.indexOf(String(v[i][0])) > -1) {",
+"      if (key_(v[i][1]) !== key_(d.name) || String(v[i][2]) !== String(d.lesson) || String(v[i][3]) !== String(task)) seen = v[i];",
+"    }",
+"  }",
+"  sh.getRange(sh.getLastRow() + 1, 1, keys.length, 5).setValues(keys.map(function (k) { return [k, d.name, d.lesson, task, new Date()]; }));",
+"  if (!seen) return '';",
+"  return '⚠ same photo as ' + (key_(seen[1]) !== key_(d.name) ? seen[1] + ', ' : '') + 'Lesson ' + seen[2] + (String(seen[3]) === 'Homework' ? ' homework' : ' (' + seen[3] + ')') + ' · ';",
+"}",
 "function logFile_(root, d, file) {",
 "  var ss = results_(root), task = taskOf_(d), photo = String(d.mime).indexOf('image/') === 0, url = file.getUrl();",
+"  if (photo && d.fp) { try { d.info = sameAs_(ss, d, task) + (d.info || ''); } catch (err) { console.error(err); } }",
 "  if (task === 'Homework') {",
 "    /* every homework photo is kept: one row per student and lesson, with a link for each page */",
 "    var hw = tab_(ss, 'Homework', ['Time', 'Name', 'Lesson', 'Photos', 'Pages']), r = findRow_(hw, d.name, d.lesson);",
