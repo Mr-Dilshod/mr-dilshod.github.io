@@ -375,7 +375,7 @@ function blockSay(b, id, scr) {
         if (heard >= need) sl.textContent = "Good! Tap here when you finish.";
         if (left <= 0) stop();
       }, 100);
-    }).catch(function () { aloud((micMissing() ? "This app can't use the microphone." : "The microphone is off. Press Try recording again and then Allow.") + " Or press the blue button and record with your phone's recorder."); });
+    }).catch(function () { aloud((micMissing() ? "This app can't use the microphone." : MIC_SAY[micErr] || MIC_SAY.off) + " Or press the blue button and record with your phone's recorder."); });
   }
   function stop() { if (mode !== "rec") return; mode = "stopping"; clearInterval(iv); iv = null; try { mr.stop(); } catch (e) { cleanup(); idle(); } }
   function evaluate(blob) {
@@ -682,13 +682,16 @@ function allScored() {
 function score() { var k = allScored(); return { right: k.filter(function (x) { return st.r[x] === "first"; }).length, total: k.length }; }
 
 /* ---------- microphone: asked once at the start, so no prompt throws the student out of full screen ---------- */
-var micStream = null, micDenied = false;
+var micStream = null, micDenied = false, micErr = "off";
+/* why the microphone was refused: no microphone at all, busy (another app or Windows), or blocked by a permission */
+function micKind(e) { var n = e && e.name || ""; return n === "NotFoundError" || n === "OverconstrainedError" || n === "DevicesNotFoundError" ? "nomic" : n === "NotReadableError" || n === "TrackStartError" || n === "AbortError" ? "busy" : "off"; }
+var MIC_SAY = { nomic: "No microphone found on this device. Plug in headphones with a microphone, or open the lesson on your phone.", busy: "Another app is using the microphone (Zoom, a Telegram call…). Close it and press Try recording again.", off: "The microphone is blocked. Tap the icon next to the address, choose Microphone: Allow, then press Try recording again." };
 function micLive() { return !!micStream && micStream.active && micStream.getAudioTracks().some(function (x) { return x.readyState === "live" && !x.muted; }); }
 function getMic() {
   if (micLive()) return Promise.resolve(micStream);
   if (micStream) { micStream.getTracks().forEach(function (x) { x.stop(); }); micStream = null; }
   if (micDenied || micMissing()) return Promise.reject(new Error("no mic"));
-  return navigator.mediaDevices.getUserMedia({ audio: true }).then(function (m) { micStream = m; return m; }, function (e) { micDenied = true; throw e; });
+  return navigator.mediaDevices.getUserMedia({ audio: true }).then(function (m) { micStream = m; return m; }, function (e) { micDenied = true; micErr = micKind(e); throw e; });
 }
 /* asked as soon as the lesson opens: the prompt comes before full screen, so it can't throw the student out of it */
 var micAsking = false, micWatch = null, micAskedOnTap = false;
@@ -698,7 +701,9 @@ var MIC_NOTES = {
   app: { en: "Speaking tasks: you will record with your phone's recorder. The lesson shows you a blue button.", uz: "Gapirish topshiriqlarida telefoningiz diktofonida yozib olasiz. Dars sizga koʻk tugmani koʻrsatadi.", ru: "В заданиях на говорение вы запишете голос диктофоном телефона. Урок покажет синюю кнопку.", tg: "Дар супоришҳои гуфторӣ овозро бо сабткунаки телефон сабт мекунед. Дарс ба шумо тугмаи кабудро нишон медиҳад." },
   none: { en: "This app can't use the microphone. Open the file in Google Chrome.", uz: "Bu dastur mikrofonni ishlata olmaydi. Faylni Google Chrome brauzerida oching.", ru: "Это приложение не может использовать микрофон. Откройте файл в Google Chrome.", tg: "Ин барнома микрофонро истифода бурда наметавонад. Файлро дар Google Chrome кушоед." },
   safari: { en: "This app can't use the microphone. Open the link in Safari.", uz: "Bu dastur mikrofonni ishlata olmaydi. Havolani Safari brauzerida oching.", ru: "Это приложение не может использовать микрофон. Откройте ссылку в Safari.", tg: "Ин барнома микрофонро истифода бурда наметавонад. Пайвандро дар Safari кушоед." },
-  off: { en: "The microphone is off. Press Start and then Allow.", uz: "Mikrofon oʻchiq. Start tugmasini, keyin Allow ni bosing.", ru: "Микрофон выключен. Нажмите Start, затем Allow.", tg: "Микрофон хомӯш аст. Start-ро пахш кунед, баъд Allow-ро." }
+  nomic: { en: "No microphone found on this device. Plug in headphones with a microphone, or open the lesson on your phone. Test it: mr-dilshod.github.io/mic-test.html", uz: "Bu qurilmada mikrofon topilmadi. Mikrofonli quloqchin ulang yoki darsni telefonda oching. Tekshirish: mr-dilshod.github.io/mic-test.html", ru: "На этом устройстве не найден микрофон. Подключите наушники с микрофоном или откройте урок на телефоне. Проверка: mr-dilshod.github.io/mic-test.html", tg: "Дар ин дастгоҳ микрофон ёфт нашуд. Гӯшаки микрофондорро пайваст кунед ё дарсро дар телефон кушоед. Санҷиш: mr-dilshod.github.io/mic-test.html" },
+  busy: { en: "Another app is using the microphone (Zoom, a Telegram call…) or Windows blocks it. Close it, then press Start. Test it: mr-dilshod.github.io/mic-test.html", uz: "Mikrofonni boshqa dastur band qilgan (Zoom, Telegram qoʻngʻirogʻi…) yoki Windows bloklagan. Uni yoping, keyin Start ni bosing. Tekshirish: mr-dilshod.github.io/mic-test.html", ru: "Микрофон занят другой программой (Zoom, звонок в Telegram…) или его блокирует Windows. Закройте её и нажмите Start. Проверка: mr-dilshod.github.io/mic-test.html", tg: "Микрофонро барномаи дигар банд кардааст (Zoom, занги Telegram…) ё Windows манъ кардааст. Онро пӯшед, баъд Start-ро пахш кунед. Санҷиш: mr-dilshod.github.io/mic-test.html" },
+  off: { en: "The microphone is blocked. Tap the icon next to the address → Microphone → Allow, then press Start. On a computer also check Windows Settings → Privacy & security → Microphone.", uz: "Mikrofon bloklangan. Manzil yonidagi belgini bosing → Microphone → Allow, keyin Start ni bosing. Kompyuterda: Windows Settings → Privacy & security → Microphone ni ham tekshiring.", ru: "Микрофон заблокирован. Нажмите значок рядом с адресом → Microphone → Allow, затем Start. На компьютере проверьте ещё Windows Settings → Privacy & security → Microphone.", tg: "Микрофон манъ шудааст. Аломати назди суроғаро ламс кунед → Microphone → Allow, баъд Start. Дар компютер Windows Settings → Privacy & security → Microphone-ро ҳам санҷед." },
 };
 function isIOS() { return /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
 function fromApp() { return location.protocol === "content:"; }
@@ -829,7 +834,7 @@ function startScreen() {
   function upd() {
     if (gateBusy) return;
     go.disabled = !inp.value.trim() || !st.lang || micAsking; go.textContent = micAsking ? "Press Allow to turn on the microphone" : goText;
-    var speaks = lessonSpeaks() && st.i < L.screens.length - 1, kind = !speaks ? "" : fromApp() ? "app" : inAppBrowser() && !micLive() ? (isIOS() ? "inappios" : "inapp") : micMissing() ? (isIOS() ? "safari" : "none") : micDenied ? "off" : "";
+    var speaks = lessonSpeaks() && st.i < L.screens.length - 1, kind = !speaks ? "" : fromApp() ? "app" : inAppBrowser() && !micLive() ? (isIOS() ? "inappios" : "inapp") : micMissing() ? (isIOS() ? "safari" : "none") : micDenied ? micErr : "";
     micNote.hidden = !kind;
     if (kind) micNote.textContent = MIC_NOTES[kind][st.lang || "en"];
   }
