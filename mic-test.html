@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Microphone test · Ⓓ English</title>
+<style>
+:root{--paper:#F5F8FB;--card:#fff;--text:#1F2A44;--soft:#5A6478;--goldtx:#762C85;--blue:#0089C2;--ok:#2F8F5B;--bad:#C2413A;--line:rgba(31,42,68,.14)}
+@media (prefers-color-scheme:dark){:root{--paper:#111827;--card:#1A2232;--text:#E8ECF4;--soft:#A3ADC2;--goldtx:#D9A2E8;--blue:#1683BE;--ok:#5CC98C;--bad:#FF8A7A;--line:rgba(232,236,244,.14)}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--text);font:500 17px/1.5 'Segoe UI',system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:620px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:14px}
+.brand{display:flex;align-items:center;gap:9px}.badge{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#1D3461,#0F1F3D 70%);box-shadow:inset 0 0 0 1.5px #E7B95B;font:italic 700 19px/1 Georgia,serif;color:#E7B95B}
+.wm{font:600 22px/1 Georgia,serif}h1{font:800 28px/1.15 Georgia,serif;margin:0}p{margin:0}
+.btn{border:0;border-radius:12px;background:var(--blue);color:#fff;font:800 19px/1.25 inherit;padding:16px;width:100%;cursor:pointer;font-family:inherit}
+.box{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:8px}
+.ok{border-color:var(--ok)}.bad{border-color:var(--bad)}.k{font:800 13px/1.2 sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--goldtx)}
+.lv{height:14px;border-radius:8px;background:rgba(128,128,128,.25);overflow:hidden}.lv i{display:block;height:100%;width:0;background:var(--ok)}
+.soft{color:var(--soft);font-size:14px}ol{margin:0;padding-left:22px}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><span class="badge">D</span><span class="wm">English</span></div>
+  <h1>Microphone test 🎙️</h1>
+  <p>Press the button. If Chrome asks, press <b>Allow</b>. Then say something.</p>
+  <button class="btn" id="go" type="button">Test my microphone</button>
+  <div id="out" hidden></div>
+  <p class="soft" id="tech"></p>
+</main>
+<script>
+(function () {
+  var out = document.getElementById("out"), tech = document.getElementById("tech"), go = document.getElementById("go"), stream = null;
+  var T = {
+    ok: ["✅ The microphone works!", "Mikrofon ishlayapti! Darsni qayta oching (sahifani yangilang).", "Микрофон работает! Откройте урок заново (обновите страницу).", "Микрофон кор мекунад! Дарсро аз нав кушоед (саҳифаро нав кунед)."],
+    quiet: ["⚠ The microphone is on, but it hears nothing.", "Mikrofon yoqilgan, lekin hech narsa eshitmayapti. Mikrofon tugmasi (F4/F8) oʻchiq emasmi? Quloqchin mikrofonini ulab koʻring.", "Микрофон включён, но ничего не слышит. Не выключен ли он клавишей (F4/F8)? Попробуйте наушники с микрофоном.", "Микрофон фаъол аст, вале чизе намешунавад. Шояд бо тугмаи F4/F8 хомӯш аст? Гӯшаки микрофондорро пайваст кунед."],
+    NotFoundError: ["❌ No microphone found on this computer.", "Bu kompyuterda mikrofon topilmadi. Mikrofonli quloqchin ulang yoki darsni telefonda Chrome orqali oching.", "На этом компьютере не найден микрофон. Подключите наушники с микрофоном или откройте урок на телефоне в Chrome.", "Дар ин компютер микрофон ёфт нашуд. Гӯшаки микрофондорро пайваст кунед ё дарсро дар телефон бо Chrome кушоед."],
+    NotReadableError: ["❌ The microphone is busy or Windows blocks it.", "Mikrofonni boshqa dastur band qilgan (Zoom, Telegram qoʻngʻirogʻi, Discord…) yoki Windows bloklagan. Ularni yoping, kompyuterni qayta yoqing va yana sinab koʻring.", "Микрофон занят другой программой (Zoom, звонок в Telegram, Discord…) или его блокирует Windows. Закройте их, перезагрузите компьютер и попробуйте снова.", "Микрофонро барномаи дигар банд кардааст (Zoom, занги Telegram, Discord…) ё Windows манъ кардааст. Онҳоро пӯшед, компютерро аз нав фаъол кунед ва боз санҷед."],
+    NotAllowedError: ["❌ The microphone is blocked.", "Mikrofon bloklangan. Manzil yonidagi belgini bosing → Microphone → Allow. Agar Chrome umuman soʻramagan boʻlsa: Windows Settings → Privacy & security → Microphone → hammasini yoqing.", "Микрофон заблокирован. Нажмите значок слева от адреса → Microphone → Allow. Если Chrome вообще не спрашивал: Windows Settings → Privacy & security → Microphone → включите всё.", "Микрофон манъ шудааст. Аломати назди суроғаро ламс кунед → Microphone → Allow. Агар Chrome умуман напурсида бошад: Windows Settings → Privacy & security → Microphone → ҳамаашро фаъол кунед."],
+    none: ["❌ This browser can't use a microphone.", "Bu brauzer mikrofonni ishlata olmaydi. Google Chrome'da oching.", "Этот браузер не может использовать микрофон. Откройте в Google Chrome.", "Ин браузер микрофонро истифода бурда наметавонад. Дар Google Chrome кушоед."]
+  };
+  function show(cls, key, extra) {
+    var t = T[key] || T.NotAllowedError; out.hidden = false; out.className = "box " + cls;
+    out.innerHTML = "<span class='k'>Result</span><b>" + t[0] + "</b><p>🇺🇿 " + t[1] + "</p><p>🇷🇺 " + t[2] + "</p><p>🇹🇯 " + t[3] + "</p>" + (extra || "");
+  }
+  function info(extra) {
+    var s = "Chrome: " + ((/Chrome\/(\d+)/.exec(navigator.userAgent) || [])[1] || "?") + " · " + (navigator.platform || "") + (extra ? " · " + extra : "");
+    tech.textContent = s;
+  }
+  function devices(done) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) { done("?"); return; }
+    navigator.mediaDevices.enumerateDevices().then(function (d) { done(d.filter(function (x) { return x.kind === "audioinput"; }).length); }, function () { done("?"); });
+  }
+  go.onclick = function () {
+    if (stream) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { show("bad", "none"); info(); return; }
+    go.textContent = "Press Allow…"; var t0 = Date.now();
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (m) {
+      stream = m; go.textContent = "Say something now…";
+      var tr = m.getAudioTracks()[0], heard = 0;
+      show("ok", "ok", "<div class='lv'><i id='lv'></i></div><p class='soft'>" + (tr ? tr.label : "") + "</p>");
+      var ac = new (window.AudioContext || window.webkitAudioContext)(), an = ac.createAnalyser(), buf = new Uint8Array(1024); an.fftSize = 1024; ac.createMediaStreamSource(m).connect(an);
+      var n = 0, iv = setInterval(function () {
+        an.getByteTimeDomainData(buf); var s = 0; for (var i = 0; i < buf.length; i++) { var v = (buf[i] - 128) / 128; s += v * v; }
+        var r = Math.sqrt(s / buf.length), lv = document.getElementById("lv"); if (lv) lv.style.width = Math.min(100, r * 500) + "%";
+        if (r > .01) heard++;
+        if (++n === 80) { go.textContent = "Done"; if (!heard) show("bad", "quiet", "<p class='soft'>" + (tr ? tr.label : "") + "</p>"); }
+      }, 100);
+      devices(function (c) { info("microphones: " + c + " · " + (tr ? tr.label : "")); });
+    }, function (e) {
+      go.textContent = "Test again"; var name = e && e.name || "Error", fast = Date.now() - t0 < 400;
+      devices(function (c) {
+        var key = name === "NotFoundError" || name === "OverconstrainedError" || c === 0 ? "NotFoundError" : name === "NotReadableError" || name === "AbortError" || name === "TrackStartError" ? "NotReadableError" : "NotAllowedError";
+        show("bad", key); info(name + (fast ? " (no prompt)" : "") + " · microphones: " + c);
+      });
+    });
+  };
+  info();
+})();
+</script>
+</body>
+</html>
