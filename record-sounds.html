@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Record the letter sounds · Ⓓ English</title>
+<style>
+:root{--paper:#F7F3FC;--card:#fff;--text:#1F2A44;--soft:#5A6478;--accent:#6E36A8;--rec:#C2413A;--ok:#2F8F5B;--line:#DDD0EE}
+@media (prefers-color-scheme:dark){:root{--paper:#141020;--card:#1F1930;--text:#E8ECF4;--soft:#A3ADC2;--accent:#8B57CF;--rec:#FF8A7A;--ok:#5CC98C;--line:#3A2F52}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--text);font:500 17px/1.5 'Segoe UI',system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:14px}
+h1{font:800 26px/1.2 Georgia,serif;margin:0}p{margin:0}.soft{color:var(--soft);font-size:15px}
+.row{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-left:4px solid var(--accent);border-radius:14px;padding:12px}
+.row.has{border-left-color:var(--ok)}
+.l{font:700 44px/1 Georgia,serif;text-align:center;color:var(--rec)}
+.b{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;font-weight:800;border:0;border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer;background:var(--accent);color:#fff}
+button.alt{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+button.rec{background:var(--rec)}button:disabled{opacity:.5;cursor:default}
+.how{font-size:14px;color:var(--soft);width:100%}
+#send{width:100%;font-size:19px;padding:14px}
+.st{font-weight:700}
+</style>
+</head>
+<body>
+<main>
+  <h1>Record the letter sounds 🎙️</h1>
+  <p>For Learn to Read, step 8. Record each <b>sound</b>, not the letter name: “sss”, not “es”. Keep it short (under 2 seconds), with no vowel after t and p. Listen, record again if needed, then press <b>Send all to Drive</b>.</p>
+  <div id="rows" style="display:grid;gap:10px"></div>
+  <button id="send" type="button" disabled>Send all to Drive</button>
+  <p class="st" id="st"></p>
+</main>
+<script>
+(function () {
+  var URL_ = "https://script.google.com/macros/s/AKfycbyceBX4s-Srxgrf7rsL9wPLeO8LRm8Y8YbrxbpnFHAFO1n2C66SuBlRjAnvIL21PlCbQw/exec";
+  var L = [["s", "sss, like a snake (as in sat)"], ["a", "short a as in apple, mouth open"], ["t", "short t, no vowel after it (as in tap)"], ["p", "short puff, no vowel after it (as in pin)"], ["i", "short i as in it"], ["n", "nnn through the nose (as in nap)"]];
+  var got = {}, mr = null, stream = null;
+  var rows = document.getElementById("rows"), send = document.getElementById("send"), st = document.getElementById("st");
+  function type() { return ["audio/mp4;codecs=mp4a.40.2", "audio/mp4", "audio/webm;codecs=opus", "audio/webm"].filter(function (x) { return window.MediaRecorder && MediaRecorder.isTypeSupported(x); })[0] || ""; }
+  L.forEach(function (x) {
+    var r = document.createElement("div"); r.className = "row";
+    r.innerHTML = "<span class='l'>" + x[0] + "</span><div class='b'><button type='button' class='rb'>● Record</button><button type='button' class='alt pb' disabled>▶ Listen</button><span class='how'>" + x[1] + "</span></div>";
+    var rb = r.querySelector(".rb"), pb = r.querySelector(".pb");
+    rb.onclick = function () {
+      if (mr && mr.state === "recording") { if (mr.owner === x[0]) mr.stop(); return; }
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) {
+        stream = s; var chunks = [], t = type(); mr = new MediaRecorder(s, t ? { mimeType: t, audioBitsPerSecond: 64000 } : {}); mr.owner = x[0];
+        mr.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
+        mr.onstop = function () { stream.getTracks().forEach(function (k) { k.stop(); }); got[x[0]] = new Blob(chunks, { type: (mr.mimeType || "audio/webm").split(";")[0] });
+          rb.textContent = "● Record again"; rb.classList.remove("rec"); pb.disabled = false; r.classList.add("has"); new Audio(URL.createObjectURL(got[x[0]])).play(); send.disabled = Object.keys(got).length < 6; };
+        mr.start(); rb.textContent = "■ Stop"; rb.classList.add("rec");
+        setTimeout(function () { if (mr && mr.state === "recording" && mr.owner === x[0]) mr.stop(); }, 4000);
+      }).catch(function () { st.textContent = "The microphone is blocked. Allow it next to the address and try again."; });
+    };
+    pb.onclick = function () { if (got[x[0]]) new Audio(URL.createObjectURL(got[x[0]])).play(); };
+    rows.appendChild(r);
+  });
+  function stamp() { var d = new Date(), p = function (n) { return String(n).padStart(2, "0"); }; return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + "-" + p(d.getMinutes()) + "-" + p(d.getSeconds()); }
+  send.onclick = function () {
+    send.disabled = true; st.textContent = "Sending…"; var left = 6, failed = 0;
+    L.forEach(function (x) {
+      var b = got[x[0]], fr = new FileReader();
+      fr.onload = function () {
+        var mime = b.type || "audio/webm", ext = mime.indexOf("mp4") > -1 ? "m4a" : "webm";
+        fetch(URL_, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ kind: "voice", id: Date.now().toString(36) + x[0], lesson: "Sounds", name: "Mr Dilshod", file: "Mr Dilshod - Sound " + x[0] + " - " + stamp() + "." + ext, mime: mime, audio: String(fr.result).split(",")[1] }) })
+          .then(function () {}, function () { failed++; }).then(function () { if (--left === 0) { st.textContent = failed ? "Some sounds didn't go. Check the internet and press Send again." : "✓ All six sounds are in your Drive (folder Lesson Sounds). Tell Claude they're ready."; send.disabled = false; } });
+      };
+      fr.readAsDataURL(b);
+    });
+  };
+})();
+</script>
+</body>
+</html>
