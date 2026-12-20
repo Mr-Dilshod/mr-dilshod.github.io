@@ -164,6 +164,30 @@
             "✍️ My email"
           ],
           "url": "https://mr-dilshod.github.io/lesson-13.html"
+        },
+        {
+          "number": 14,
+          "title": "Reading",
+          "page": "Student's Book pp. 18–20",
+          "chips": [
+            "👯 Twins Day",
+            "🎬 Children's Day",
+            "↔️ big – small",
+            "🔁 Unit 1 Review"
+          ],
+          "url": "https://mr-dilshod.github.io/lesson-14.html"
+        },
+        {
+          "number": 15,
+          "title": "Learn to Learn",
+          "page": "Student's Book p. 21",
+          "chips": [
+            "📒 My notebook",
+            "📅 date",
+            "🔤 vocabulary",
+            "🧩 grammar"
+          ],
+          "url": "https://mr-dilshod.github.io/lesson-15.html"
         }
       ]
     }
