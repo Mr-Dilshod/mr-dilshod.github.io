@@ -53,14 +53,14 @@ def online(url):
 
 
 def message(unit, l, updated):
-    chips = " · ".join(html.escape(c, quote=False) for c in l.get("chips", []))
-    return (("🔄 <b>Updated</b> · " if updated else "🆕 ") + f"<b>Lesson {l['number']}: {html.escape(l['title'], quote=False)}</b>\n"
-            f"📘 {html.escape(unit, quote=False)} · Own It! 1 · {html.escape(l.get('page', ''), quote=False)}\n"
-            + (f"{chips}\n" if chips else "") +
+    """One topic chip per line: no dots between items."""
+    chips = "".join(html.escape(c, quote=False) + "\n" for c in l.get("chips", []))
+    head = ("🔄 <b>Updated</b>\n" if updated else "🆕 ") + f"<b>Lesson {l['number']}: {html.escape(l['title'], quote=False)}</b>\n"
+    book = f"📘 Own It! 1, {html.escape(unit, quote=False)}, {html.escape(l.get('page', ''), quote=False)}\n"
+    return (head + book + "\n" + chips +
             "\n🇺🇿 Darsni <b>Google Chrome</b>da oching.\n"
             "🇷🇺 Откройте урок в <b>Google Chrome</b>.\n"
             "🇹🇯 Дарсро дар <b>Google Chrome</b> кушоед.")
-
 
 def main():
     token, chat, thread = (os.environ.get(k, "").strip() for k in ("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID", "TELEGRAM_THREAD_ID"))
@@ -71,12 +71,14 @@ def main():
     if not isinstance(posted, dict):
         posted = {}
     data = json.load(open(os.path.join(ROOT, "lessons.json"), encoding="utf-8"))
-    todo = []
+    todo, edits = [], []
     for u in data["units"]:
         for l in u["lessons"]:
             fp, old = fingerprint(l["url"]), posted.get(str(l["number"]))
             if not old or old.get("fp") != fp:
                 todo.append((l["number"], u["name"], l, fp, old))
+            elif old.get("txt") != hashlib.sha256(message(u["name"], l, False).encode()).hexdigest()[:16]:
+                edits.append((l["number"], u["name"], l, old))
     for n, unit, l, fp, old in sorted(todo, key=lambda x: x[0]):
         if not online(l["url"]):
             print(f"Lesson {n} is not online yet: not posted (it will be next time).")
@@ -91,10 +93,24 @@ def main():
             d = api(token, "deleteMessage", {"chat_id": chat, "message_id": old["msg"]})
             if not d.get("ok"):
                 print(f"Old post of Lesson {n} could not be deleted (give the bot 'Delete messages'):", d.get("description"))
-        posted[str(n)] = {"msg": r["result"]["message_id"], "fp": fp}
+        posted[str(n)] = {"msg": r["result"]["message_id"], "fp": fp,
+                          "txt": hashlib.sha256(message(unit, l, False).encode()).hexdigest()[:16]}
         json.dump(posted, open(POSTED, "w", encoding="utf-8"), indent=1, sort_keys=True)
         print(("Re-posted" if old else "Posted"), "Lesson", n)
         time.sleep(4)
+    # the lesson didn't change, only how its post is written: change the post quietly (no new notification)
+    for n, unit, l, old in sorted(edits, key=lambda x: x[0]):
+        r = api(token, "editMessageText", {
+            "chat_id": chat, "message_id": old["msg"], "parse_mode": "HTML",
+            "text": message(unit, l, False), "link_preview_options": {"is_disabled": True},
+            "reply_markup": {"inline_keyboard": [[{"text": "▶️ Open the lesson", "url": l["url"]}]]}})
+        if r.get("ok") or "not modified" in str(r.get("description", "")):
+            old["txt"] = hashlib.sha256(message(unit, l, False).encode()).hexdigest()[:16]
+            json.dump(posted, open(POSTED, "w", encoding="utf-8"), indent=1, sort_keys=True)
+            print("Edited the post of Lesson", n)
+        else:
+            print(f"Post of Lesson {n} could not be edited:", r.get("description"))
+        time.sleep(3)
 
 if __name__ == "__main__":
     main()
