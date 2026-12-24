@@ -1,8 +1,10 @@
 """Post each new lesson to the "Lessons" topic of the Ⓓ English Telegram group.
 
-Run by .github/workflows/lessons.yml after lessons.json is built. A lesson is posted once:
-its number is then added to tools/posted.json. Edits of a lesson that was already posted
-are not posted again. Worksheet links are never posted (they open only from the lesson's end).
+Run by .github/workflows/lessons.yml after lessons.json is built. tools/posted.json keeps, for each
+posted lesson, the Telegram message id and a fingerprint of lesson-N.html. A new lesson is posted;
+a lesson whose file changed is posted again marked "🔄 Updated" and its old post is deleted, so the
+topic keeps one post per lesson. Worksheet links are never posted (they open only from the lesson's end).
+The bot must be an admin with "Post messages" and "Delete messages" (without that, old posts stay).
 
 Needs three repository secrets (Settings → Secrets and variables → Actions):
   TELEGRAM_BOT_TOKEN   the bot's token from @BotFather
@@ -10,7 +12,7 @@ Needs three repository secrets (Settings → Secrets and variables → Actions):
   TELEGRAM_THREAD_ID   the id of the "Lessons" topic
 Without them the script only says so and does nothing.
 """
-import json, os, sys, time, urllib.request, urllib.parse, html
+import json, os, sys, time, hashlib, urllib.request, urllib.error, html
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 POSTED = os.path.join(ROOT, "tools", "posted.json")
@@ -19,8 +21,22 @@ POSTED = os.path.join(ROOT, "tools", "posted.json")
 def api(token, method, data):
     req = urllib.request.Request(f"https://api.telegram.org/bot{token}/{method}",
                                  data=json.dumps(data).encode(), headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.load(r)
+    for _ in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            r = json.load(e)
+            wait = (r.get("parameters") or {}).get("retry_after")
+            if not wait:
+                return r
+            time.sleep(wait + 1)
+    return {"ok": False, "description": "too many tries"}
+
+
+def fingerprint(url):
+    path = os.path.join(ROOT, url.rsplit("/", 1)[1])
+    return hashlib.sha256(open(path, "rb").read()).hexdigest()[:16]
 
 
 def online(url):
@@ -36,10 +52,10 @@ def online(url):
     return False
 
 
-def message(unit, l):
+def message(unit, l, updated):
     chips = " · ".join(html.escape(c, quote=False) for c in l.get("chips", []))
-    return (f"🆕 <b>Lesson {l['number']}: {html.escape(l['title'], quote=False)}</b>\n"
-            f"📘 {html.escape(unit, quote=False)} · Own It! 1 · {html.escape(l.get('page', '', quote=False))}\n"
+    return (("🔄 <b>Updated</b> · " if updated else "🆕 ") + f"<b>Lesson {l['number']}: {html.escape(l['title'], quote=False)}</b>\n"
+            f"📘 {html.escape(unit, quote=False)} · Own It! 1 · {html.escape(l.get('page', ''), quote=False)}\n"
             + (f"{chips}\n" if chips else "") +
             "\n🇺🇿 Darsni <b>Google Chrome</b>da oching.\n"
             "🇷🇺 Откройте урок в <b>Google Chrome</b>.\n"
@@ -52,22 +68,33 @@ def main():
         print("Telegram secrets are not set: nothing posted.")
         return
     posted = json.load(open(POSTED, encoding="utf-8"))
+    if not isinstance(posted, dict):
+        posted = {}
     data = json.load(open(os.path.join(ROOT, "lessons.json"), encoding="utf-8"))
-    new = [(u["name"], l) for u in data["units"] for l in u["lessons"] if l["number"] not in posted]
-    for unit, l in sorted(new, key=lambda x: x[1]["number"]):
+    todo = []
+    for u in data["units"]:
+        for l in u["lessons"]:
+            fp, old = fingerprint(l["url"]), posted.get(str(l["number"]))
+            if not old or old.get("fp") != fp:
+                todo.append((l["number"], u["name"], l, fp, old))
+    for n, unit, l, fp, old in sorted(todo, key=lambda x: x[0]):
         if not online(l["url"]):
-            print(f"Lesson {l['number']} is not online yet: not posted (it will be next time).")
+            print(f"Lesson {n} is not online yet: not posted (it will be next time).")
             continue
         r = api(token, "sendMessage", {
             "chat_id": chat, "message_thread_id": int(thread), "parse_mode": "HTML",
-            "text": message(unit, l), "link_preview_options": {"is_disabled": True},
+            "text": message(unit, l, bool(old)), "link_preview_options": {"is_disabled": True},
             "reply_markup": {"inline_keyboard": [[{"text": "▶️ Open the lesson", "url": l["url"]}]]}})
         if not r.get("ok"):
             print("Telegram said:", r); sys.exit(1)
-        posted.append(l["number"])
-        json.dump(sorted(posted), open(POSTED, "w", encoding="utf-8"))
-        print(f"Posted Lesson {l['number']}")
-
+        if old and old.get("msg"):
+            d = api(token, "deleteMessage", {"chat_id": chat, "message_id": old["msg"]})
+            if not d.get("ok"):
+                print(f"Old post of Lesson {n} could not be deleted (give the bot 'Delete messages'):", d.get("description"))
+        posted[str(n)] = {"msg": r["result"]["message_id"], "fp": fp}
+        json.dump(posted, open(POSTED, "w", encoding="utf-8"), indent=1, sort_keys=True)
+        print(("Re-posted" if old else "Posted"), "Lesson", n)
+        time.sleep(4)
 
 if __name__ == "__main__":
     main()
