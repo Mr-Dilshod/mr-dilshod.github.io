@@ -69,6 +69,14 @@ def main():
     if not (token and chat and thread):
         print("Telegram secrets are not set: nothing posted.")
         return
+    # one-time clean-up: posts listed in tools/delete.json are deleted, then the list is emptied
+    dl = os.path.join(ROOT, "tools", "delete.json")
+    if os.path.exists(dl):
+        for mid in json.load(open(dl)):
+            r = api(token, "deleteMessage", {"chat_id": chat, "message_id": mid})
+            print("Deleted old post", mid, "" if r.get("ok") else r.get("description"))
+            time.sleep(1)
+        json.dump([], open(dl, "w"))
     posted = json.load(open(POSTED, encoding="utf-8"))
     if not isinstance(posted, dict):
         posted = {}
