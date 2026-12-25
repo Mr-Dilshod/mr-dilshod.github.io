@@ -31,6 +31,8 @@ def api(token, method, data):
             if not wait:
                 return r
             time.sleep(wait + 1)
+        except (urllib.error.URLError, ConnectionError, TimeoutError):
+            time.sleep(10)   # a dropped connection: try again
     return {"ok": False, "description": "too many tries"}
 
 

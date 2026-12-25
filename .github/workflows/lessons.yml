@@ -41,7 +41,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TELEGRAM_THREAD_ID: ${{ secrets.TELEGRAM_THREAD_ID }}
         run: |
-          python tools/post_telegram.py
+          python tools/post_telegram.py || failed=1
           if ! git diff --quiet -- tools/posted.json; then
             git config user.name "lesson-list-bot"
             git config user.email "actions@users.noreply.github.com"
@@ -49,3 +49,4 @@ jobs:
             git commit -m "Lessons posted to Telegram"
             git pull --rebase -q && git push
           fi
+          exit ${failed:-0}
