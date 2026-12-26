@@ -723,11 +723,14 @@ var outbox = [];
 var REC_URL = "https://mr-dilshod.github.io/rec.html", PHOTO_URL = "https://mr-dilshod.github.io/photo.html", recWait = {};
 window.addEventListener("message", function (e) { var d = e.data; if (d && d.dee === "rec" && recWait[d.id]) recWait[d.id](d); });
 function collectUrl() { return PREVIEW ? "" : (VOICES._url || ""); }
+/* this phone's own id (kept on the phone), so Mr. Dilshod is told when one phone sends work under two names */
+function devId() { try { var k = "dee-dev", v = localStorage.getItem(k); if (!v) { v = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); localStorage.setItem(k, v); } return v; } catch (e) { return ""; } }
 function flush() {
   var u = collectUrl(); if (!u) return;
   outbox.splice(0).forEach(function (o) {
     /* one id per item: if it is sent again after a weak connection, the Drive keeps it only once */
     if (!o.data.id) o.data.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    if (!o.data.dev) o.data.dev = devId();
     fetch(u, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(o.data) })
       .then(function () { if (o.ok) o.ok(); }, function () { outbox.push(o); if (o.fail) o.fail(); });
   });

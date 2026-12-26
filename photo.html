@@ -50,6 +50,9 @@ label.btn input{display:none}
   <label class="btn alt" id="more" hidden>📷 Send another photo<input type="file" accept="image/*" capture="environment" id="file2"></label>
 </main>
 <script>
+/* this phone's own id (kept on the phone), so Mr. Dilshod is told when one phone sends work under two names */
+function devId() { try { var k = "dee-dev", v = localStorage.getItem(k); if (!v) { v = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); localStorage.setItem(k, v); } return v; } catch (e) { return ""; } }
+
 /* A small photo page for students who do the lesson on a computer with no camera:
    they scan the code in the lesson with their phone, take the photo here, and it goes to Mr. Dilshod's Drive. */
 (function () {
@@ -125,7 +128,7 @@ label.btn input{display:none}
       var data = c.toDataURL("image/jpeg", .8); $("prev").src = data; $("prev").hidden = false;
       $("take").hidden = true; $("more").hidden = false;
       line.hidden = false; line.className = "box ok"; line.textContent = "Sending to Mr. Dilshod…";
-      var body = { kind: "voice", id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), lesson: job.l, name: safe(job.n) || "No name", file: (safe(job.n) || "No name") + " - " + safe(job.t) + " - " + stamp() + ".jpg", mime: "image/jpeg", info: photoNote(f, im.width, im.height, cam), fp: fp || "", audio: data.split(",")[1] };
+      var body = { kind: "voice", dev: devId(), id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), lesson: job.l, name: safe(job.n) || "No name", file: (safe(job.n) || "No name") + " - " + safe(job.t) + " - " + stamp() + ".jpg", mime: "image/jpeg", info: photoNote(f, im.width, im.height, cam), fp: fp || "", audio: data.split(",")[1] };
       fetch(job.u, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
         .then(function () { line.textContent = "✓ Sent to Mr. Dilshod. You can close this page."; },
               function () { line.className = "box bad"; line.textContent = "No internet. Connect and take the photo again."; $("take").hidden = false; $("more").hidden = true; });
