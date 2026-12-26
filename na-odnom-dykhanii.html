@@ -1,0 +1,1036 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="ver" content="2b">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Шаг 9: На одном дыхании</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Manrope:wght@500;700;800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,600;1,6..96,700&display=swap">
+<style>
+:root {
+  --bg: #e9f3f6; --tile: #ffffff; --ink: #16324a; --soft: #4b667a; --line: #bcd2dc;
+  --sound: #c93a22; --accent: #0a716c; --on-accent: #ffffff;
+  --glow: #ffc93c; --on-glow: #16324a; --ok: #0a716c; --okbg: #dff3ef; --no: #c93a22; --nobg: #fbe6e2;
+  --read: "Andika", "Segoe UI", Verdana, sans-serif;
+  --display: "Baloo 2", "Andika", "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10222f; --tile: #1b3446; --ink: #eaf3f7; --soft: #a9c0ce; --line: #34526a;
+    --sound: #ff8f76; --accent: #4fd1c5; --on-accent: #0c2029; --glow: #ffc93c; --on-glow: #16324a;
+    --ok: #4fd1c5; --okbg: #163f42; --no: #ff8f76; --nobg: #4a2723; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10222f; --tile: #1b3446; --ink: #eaf3f7; --soft: #a9c0ce; --line: #34526a;
+  --sound: #ff8f76; --accent: #4fd1c5; --on-accent: #0c2029; --glow: #ffc93c; --on-glow: #16324a;
+  --ok: #4fd1c5; --okbg: #163f42; --no: #ff8f76; --nobg: #4a2723; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { overflow-x: clip; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--read); font-size: 17px; line-height: 1.5; }
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; background: var(--ink); opacity: .08;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='200'%3E%3Ctext x='160' y='108' text-anchor='middle' transform='rotate(-24 160 100)' font-family='sans-serif' font-size='24' font-weight='700'%3E%E2%92%B9 English%3C/text%3E%3C/svg%3E") 0 0 / 320px 200px;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='200'%3E%3Ctext x='160' y='108' text-anchor='middle' transform='rotate(-24 160 100)' font-family='sans-serif' font-size='24' font-weight='700'%3E%E2%92%B9 English%3C/text%3E%3C/svg%3E") 0 0 / 320px 200px;
+}
+.wrap {
+  position: relative; z-index: 1; max-width: 860px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px;
+  padding-block: 24px calc(48px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; justify-content: space-between; }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(1.5rem, 9vw, 3rem); line-height: 1.05; margin: 0; }
+.lede { margin: 4px 0 0; color: var(--soft); }
+button, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.speed { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.speed span, .speed label { color: var(--soft); font-size: .9rem; }
+.speed select { max-width: 200px; padding: 6px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--tile); }
+.pill { padding: 6px 14px; border: 1.5px solid var(--line); background: var(--tile); border-radius: 999px; }
+.pill[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
+nav { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+nav button { position: relative; min-height: 46px; border: 1.5px solid var(--line); background: var(--tile); border-radius: 10px; font-family: var(--display); font-weight: 800; font-size: 1.15rem; }
+nav button[aria-current="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+nav button.full::after { content: "★"; position: absolute; top: 1px; right: 5px; font-size: .8rem; color: var(--glow); }
+h2 { font-family: var(--display); font-weight: 800; font-size: 1.7rem; line-height: 1.15; margin: 0; text-wrap: balance; }
+.sheet-head { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; justify-content: space-between; }
+.count { color: var(--soft); font-variant-numeric: tabular-nums; }
+.tip { margin: 0; padding: 12px 16px; background: var(--glow); color: var(--on-glow); border-radius: 10px; font-weight: 700; }
+.tip b { color: #a3200b; }
+.note { margin: 0; padding: 12px 16px; border: 2px solid var(--sound); border-radius: 10px; }
+.items { display: grid; gap: 12px; }
+.card { display: grid; gap: 10px; padding: 14px; background: var(--tile); border: 1.5px solid var(--line); border-radius: 14px; min-width: 0; }
+.card.solved { border-color: var(--ok); }
+.qrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.num { color: var(--soft); font-variant-numeric: tabular-nums; font-size: .9rem; }
+.word { display: inline-flex; align-items: center; gap: 10px; padding: 4px 12px; border: 1.5px solid var(--line); border-bottom-width: 4px; border-radius: 12px; background: var(--tile); font-size: 1.9rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; min-width: 0; }
+.word.plain { cursor: default; border-bottom-width: 1.5px; }
+.word svg, .line svg, .say svg { flex: none; width: 22px; height: 22px; fill: var(--accent); }
+.q { margin: 0; font-size: 1.15rem; font-weight: 700; overflow-wrap: anywhere; }
+.sent { margin: 0; font-size: 1.3rem; overflow-wrap: anywhere; }
+.gap { display: inline-block; min-width: 3.2em; border-bottom: 3px solid var(--sound); text-align: center; color: var(--sound); font-weight: 700; }
+.gap.filled { border-color: var(--ok); color: var(--ok); }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt { min-height: 46px; padding: 8px 16px; border: 1.5px solid var(--line); border-bottom-width: 3px; border-radius: 10px; background: var(--tile); font-size: 1.15rem; overflow-wrap: anywhere; max-width: 100%; text-align: left; }
+.opt.right { background: var(--okbg); border-color: var(--ok); color: var(--ink); font-weight: 700; }
+.opt.wrong { background: var(--nobg); border-color: var(--no); text-decoration: line-through; opacity: .75; }
+.opt:disabled { cursor: default; }
+.fb { margin: 0; padding: 8px 12px; border-radius: 10px; font-size: 1rem; overflow-wrap: anywhere; }
+.fb.good { background: var(--okbg); }
+.fb.bad { background: var(--nobg); }
+.line { display: flex; align-items: flex-start; gap: 10px; width: 100%; text-align: left; padding: 8px 10px; background: transparent; border: 1.5px solid transparent; border-radius: 10px; font-size: 1.25rem; cursor: pointer; overflow-wrap: anywhere; }
+.line.on, .word.on { background: var(--glow); border-color: var(--glow); color: var(--on-glow); }
+.line.on svg, .word.on svg { fill: var(--on-glow); }
+.line svg { margin-top: 6px; }
+.say { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 8px 16px; border: 0; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-weight: 700; max-width: 100%; }
+.say svg { fill: var(--on-accent); }
+.say.rec { background: var(--sound); }
+.done { margin: 0; padding: 14px 16px; border-radius: 12px; background: var(--okbg); border: 2px solid var(--ok); font-weight: 700; overflow-wrap: anywhere; }
+.pager { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.pager button { min-height: 46px; padding: 8px 16px; border: 1.5px solid var(--line); background: var(--tile); border-radius: 10px; font-weight: 700; max-width: 100%; overflow-wrap: anywhere; }
+.pager button[disabled] { visibility: hidden; }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; color: var(--soft); font-size: .9rem; }
+footer button { background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 360px) { body { font-size: 16px; } .word { font-size: 1.6rem; } .opt { padding: 8px 12px; } }
+.steptext { margin: 0; font-size: 1.15rem; overflow-wrap: anywhere; }
+.en { font-weight: 700; }
+.all { justify-self: start; background: none; border: 0; padding: 4px 0; color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.tile { position: relative; display: grid; justify-items: center; gap: 2px; min-height: 96px; padding: 10px 6px; border: 1.5px solid var(--line); border-bottom-width: 4px; background: var(--tile); border-radius: 14px; font-size: 1.6rem; line-height: 1.2; overflow-wrap: anywhere; transition: transform .08s ease; }
+.tile:active { transform: translateY(2px); }
+.tile .emo { font-size: 2rem; }
+.tile .tw b, .word b, .line b { color: var(--sound); font-weight: 800; }
+.tile.on b, .word.on b, .line.on b { color: var(--on-glow); }
+.tile.on { background: var(--glow); border-color: var(--glow); color: var(--on-glow); }
+.tile.heard::after { content: ""; position: absolute; top: 8px; right: 8px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+.word.sentence { font-size: 1.35rem; font-weight: 400; text-align: left; }
+@media (max-width: 480px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } nav { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .tile { transition: none; } }
+.steppic svg { display: block; width: 100%; max-width: 320px; height: auto; margin: 12px auto 4px; }
+</style>
+<style id="blog-look">
+/* Ⓓ English blog look (sajqaliruizamin.blogspot.com/p/reading.html): lavender page, purple hero, white cards with a purple edge */
+:root{--bg:#F7F3FC;--tile:#FFFFFF;--ink:#1F2A44;--soft:#5A6478;--line:#DDD0EE;--mute:#8C93A6;
+  --accent:#6E36A8;--on-accent:#FFFFFF;--glow:#E9DBFB;--on-glow:#1F2A44;--edge:#8A4FC7;
+  --ok:#6E36A8;--okbg:#F1E8FB;--headc:#762C85;--no:#C2413A;--nobg:#FBE6E4;--sound:#C93A22;
+  --display:'Fraunces',Georgia,'Times New Roman',serif;--sans:'Manrope','Segoe UI',system-ui,sans-serif;--mark:'Bodoni Moda','Playfair Display',Georgia,serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#141020;--tile:#1F1930;--ink:#E8ECF4;--soft:#A3ADC2;--line:#3A2F52;--mute:#8790A6;
+  --accent:#8B57CF;--on-accent:#FFFFFF;--glow:#3B2C5C;--on-glow:#F1EAFB;--edge:#A877E0;--ok:#C9A6F2;--okbg:#2C2340;--headc:#D9B8FF;--no:#FF8A7A;--nobg:#45262A;--sound:#FF8F76;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141020;--tile:#1F1930;--ink:#E8ECF4;--soft:#A3ADC2;--line:#3A2F52;--mute:#8790A6;
+  --accent:#8B57CF;--on-accent:#FFFFFF;--glow:#3B2C5C;--on-glow:#F1EAFB;--edge:#A877E0;--ok:#C9A6F2;--okbg:#2C2340;--headc:#D9B8FF;--no:#FF8A7A;--nobg:#45262A;--sound:#FF8F76;color-scheme:dark}
+body{-webkit-font-smoothing:antialiased;font-family:var(--sans)}
+.top{display:flex;align-items:center;padding-bottom:12px;border-bottom:4px solid rgba(110,54,168,.08)}
+.brand{display:inline-flex;align-items:center;gap:9px}
+.badge{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#1D3461,#0F1F3D 70%);box-shadow:inset 0 0 0 1.5px #E7B95B;font:italic 700 19px/1 var(--mark);color:#E7B95B}
+.wm{font:600 23px/1 var(--mark);letter-spacing:.02em;color:#13213F}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .wm{color:#F1F4FA}}
+:root[data-theme="dark"] .wm{color:#F1F4FA}
+header{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:stretch}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:24px 22px;border-radius:20px;background:linear-gradient(135deg,#8A4FC7,#5E2A96);box-shadow:0 12px 28px rgba(94,42,150,.25);color:#fff}
+.hero>div{min-width:0}
+.hero .eye{margin:0 0 6px;font:800 13px/1.3 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:#E6D4FF}
+.hero h1{color:#fff;letter-spacing:-.015em;line-height:1.1;text-wrap:balance}
+.hero .lede{color:#F1E8FF;font-family:var(--sans);font-size:15px;margin-top:8px}
+.hero .lede b{color:#fff}
+.hero .ab{width:76px;height:76px;border-radius:18px;display:grid;place-items:center;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35);color:#fff;font:800 32px/1 var(--display);transform:rotate(-4deg)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .hero{background:linear-gradient(135deg,#7440B4,#45207A);box-shadow:0 10px 24px rgba(0,0,0,.35)}}
+:root[data-theme="dark"] .hero{background:linear-gradient(135deg,#7440B4,#45207A);box-shadow:0 10px 24px rgba(0,0,0,.35)}
+@media (max-width:480px){.hero{padding:20px 18px;gap:12px}.hero .ab{width:56px;height:56px;font-size:24px;border-radius:14px}}
+.hero h1{font-size:clamp(22px,8vw,48px)}
+@media (max-width:359px){.hero{padding:16px 14px;border-radius:16px}}
+.pager{flex-wrap:wrap}.pager button{max-width:100%;min-width:0;overflow-wrap:anywhere}.pager #next{margin-left:auto}
+@media (max-width:419px){.hero{grid-template-columns:minmax(0,1fr)}.hero .ab{display:none}}
+h1,h2{font-family:var(--display);font-weight:800}
+h2{letter-spacing:-.01em}
+.speed,.speed span,.pill,nav button,.pager button,footer,.count,.note,.tip,.say,.done,.fb,.num{font-family:var(--sans)}
+.pill[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+nav button{font-family:var(--display);border-color:var(--line)}
+nav button[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+nav button.full::after{color:#E7B95B}
+.tip{background:var(--tile);color:var(--ink);border-left:4px solid var(--edge);border-radius:8px;box-shadow:0 0 0 1px var(--line)}
+.tip b{color:var(--sound)}
+.card{border-left:4px solid var(--edge)}
+.pager button{border-radius:12px}
+.pager button#next{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:800}
+.say{border-radius:12px;font-weight:800}
+footer{border-top:1px solid var(--line);padding-top:14px}
+footer .sig{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;font-family:var(--sans)}
+footer .sig b{font:600 16px var(--mark);color:var(--ink)}
+.badge.mini{width:22px;height:22px;font-size:12px;box-shadow:inset 0 0 0 1px #E7B95B}
+.tile,.tw,.word,.line,.opt{font-family:var(--read)}
+.steptext{font-family:var(--sans)}
+.note{border-color:var(--edge)}
+.opt.right,.done{color:var(--ink)}
+.all{color:var(--accent)}
+@media (max-width:359px){.card .word{font-size:1.3rem;padding:4px 10px}.tile{font-size:1.3rem}}
+.steppic svg { display: block; width: 100%; max-width: 320px; height: auto; margin: 12px auto 4px; }
+</style>
+
+<style id="blend">
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.lcard{display:grid;justify-items:center;gap:8px;padding:12px 10px;background:var(--tile);border:1.5px solid var(--line);border-left:4px solid var(--edge);border-radius:14px;text-align:center;min-width:0;position:relative}
+.lcard.heard::after{content:"";position:absolute;top:8px;right:8px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.lcard.on{background:var(--glow)}
+.lbig{font:700 3.4rem/1 var(--read);color:var(--sound)}
+.lemo{font-size:1.8rem;line-height:1}
+.lhow{margin:0;font-size:.95rem;color:var(--soft);overflow-wrap:anywhere}
+.lcard .opt,.lcard .say{width:100%;justify-content:center;text-align:center}
+.opt svg{flex:none;width:20px;height:20px;fill:var(--accent);vertical-align:-3px;margin-right:4px}
+.say.small{min-height:40px;padding:6px 12px;font-size:.95rem}
+.say.alt{background:var(--tile);color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.say.alt svg{fill:var(--accent)}
+.opt.big{font-family:var(--read);font-size:1.7rem;font-weight:700;min-width:64px;text-align:center;justify-content:center}
+.bword{display:flex;gap:10px;justify-content:center;flex-wrap:nowrap;transition:gap .35s ease;padding:4px 0}
+.bword.glued{gap:2px}
+.bl{display:grid;place-items:center;min-width:58px;height:70px;padding:0 6px;border:2px solid var(--line);border-bottom-width:5px;border-radius:12px;background:var(--tile);font:700 2.6rem/1 var(--read);transition:background .2s,transform .2s}
+.bl.on2{border-color:var(--edge)}
+.bl.on{background:var(--glow);transform:translateY(-4px)}
+.bl.empty{color:var(--mute)}
+.bword.glued .bl{border-color:var(--ok);background:var(--okbg)}
+.slide{width:100%;accent-color:var(--accent);height:34px;margin:0;cursor:pointer}
+.hint{margin:0;color:var(--soft);font-size:.95rem}
+.emo2{font-size:1.8rem;line-height:1}
+.bigw{font-size:2.4rem}
+.shake{animation:shk .3s}
+@keyframes shk{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media (max-width:359px){.bl{min-width:48px;height:60px;font-size:2.1rem}.bword{gap:6px}.lbig{font-size:2.8rem}}
+@media (max-width:480px){.lgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.bword,.bl{transition:none}}
+.lk{color:var(--accent);font-weight:800;margin:0 -.06em}
+.phrase{font-size:1.9rem;overflow-wrap:anywhere}
+.like{margin:0;color:var(--soft)} .like b{color:var(--sound);font-family:var(--read)}
+.gline{display:flex;flex-wrap:wrap;align-items:center;gap:4px 2px;font:700 1.6rem/1.3 var(--read)}
+.gw{padding:0 2px}
+.gap{min-width:44px;height:44px;border-radius:22px;border:2px dashed var(--line);background:var(--tile);color:var(--mute);font:700 1.3rem/1 system-ui,sans-serif;cursor:pointer;padding:0}
+.gap[aria-pressed=true]{border-style:solid;border-color:var(--accent);color:var(--accent);background:var(--glow)}
+.gline.on,.chunks.on{background:var(--glow);border-radius:12px}
+.chunks{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chunk{padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--tile);font:600 1.25rem/1.35 var(--read);transition:background .2s}
+.chunk.on{background:var(--glow);border-color:var(--edge)}
+.bar{color:var(--mute);font-weight:800;font-size:1.3rem}
+.lcard .lbig{font-size:2.6rem}
+@media (max-width:359px){.phrase{font-size:1.55rem}.gline{font-size:1.35rem}.chunk{font-size:1.1rem}}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+  <div class="top"><span class="brand" aria-label="Ⓓ English"><span class="badge">D</span><span class="wm">English</span></span></div>
+  <header>
+    <div class="hero"><div>
+      <p class="eye"><span style="white-space:nowrap">Learn to Read</span> · <span style="white-space:nowrap">Шаг 9</span></p>
+      <h1>На одном дыхании</h1>
+      <p class="lede">Читаем слова не по одному, а <b>слитно</b>: <b>an apple</b> → «a-napple»!</p>
+    </div><span class="ab" aria-hidden="true">an‿egg</span>
+    </div>
+    <div class="speed">
+      <span>Скорость:</span>
+      <button class="pill" id="speed-normal" type="button">Обычная</button>
+      <button class="pill" id="speed-slow" type="button">Медленно</button>
+      <label for="voice" id="voice-label" hidden>Голос:</label>
+      <select id="voice" hidden></select>
+      <button class="pill" id="alt-voice" type="button" aria-pressed="false">🔊 Нет звука? Нажмите</button>
+    </div>
+  </header>
+  <nav id="nav" aria-label="Листы"></nav>
+  <p class="note" id="note" hidden>Звука нет. Проверьте громкость телефона. В настройках должен быть включён синтез речи для английского языка. Попробуйте открыть страницу в Google Chrome. Или нажмите кнопку 🔊 вверху.</p>
+  <p class="note" id="snote" hidden>Звук буквы не загрузился. Проверьте интернет и нажмите ещё раз.</p>
+  <main id="sheet" style="display:grid;gap:16px"></main>
+  <div class="pager">
+    <button id="prev" type="button">← Предыдущий лист</button>
+    <button id="next" type="button">Следующий лист →</button>
+  </div>
+  <footer>
+    <span class="sig"><span class="badge mini" aria-hidden="true">D</span><b>English</b> by <b>Mr. Dilshod</b></span>
+    <button id="reset" type="button">Пройти лист заново</button>
+  </footer>
+</div>
+<script>
+const STORE = "dyhanie";
+const SHEETS = [
+ {
+  "title": "Идея",
+  "type": "idea",
+  "tip": "Открывайте карточки по одной. 🤖 читает как робот, а 🔗 как живой человек. Услышьте разницу!",
+  "steps": [
+   {
+    "big": "🤖 Робот или человек?",
+    "text": "Одну фразу прочитали двумя способами. 🤖: остановка после каждого слова, как у робота. 🔗: всё на одном дыхании, как одно длинное слово. Англичане говорят вторым способом.",
+    "smooth": "My name‿is Ali."
+   },
+   {
+    "big": "🔗 Правило слияния",
+    "text": "Если слово кончается на <b>согласный</b> звук, а следующее начинается с <b>гласного</b>, согласный «перепрыгивает» к следующему слову: <b>an apple</b> → «a-napple», <b>get up</b> → «ge-tup».",
+    "smooth": "an‿apple"
+   },
+   {
+    "big": "🪶 Маленькие слова — лёгкие",
+    "text": "На маленькие слова <b>a, the, and, of, to</b> ударение не падает. Их говорят быстро и легко: <b>fish and chips</b> → «fish 'n' chips».",
+    "smooth": "fish and chips"
+   },
+   {
+    "big": "🌬️ На одном дыхании",
+    "text": "Длинную фразу делим на кусочки. Каждый кусочек читаем на одном дыхании, а останавливаемся только на запятой, точке или в конце кусочка.",
+    "smooth": "This‿is my father. | He's‿a doctor."
+   }
+  ]
+ },
+ {
+  "title": "Сливаем слова",
+  "type": "link",
+  "tip": "Каждую пару послушайте сначала 🤖 по словам, потом 🔗 вместе. Затем скажите сами — тоже вместе.",
+  "items": [
+   {
+    "p": "an‿apple",
+    "like": "a-napple",
+    "m": "одно яблоко"
+   },
+   {
+    "p": "an‿egg",
+    "like": "a-negg",
+    "m": "одно яйцо"
+   },
+   {
+    "p": "it‿is",
+    "like": "i-tis",
+    "m": "это (есть)"
+   },
+   {
+    "p": "get‿up",
+    "like": "ge-tup",
+    "m": "вставать"
+   },
+   {
+    "p": "look‿at‿it",
+    "like": "loo-ka-tit",
+    "m": "посмотри на это"
+   },
+   {
+    "p": "come‿in",
+    "like": "co-min",
+    "m": "входите"
+   },
+   {
+    "p": "stand‿up",
+    "like": "stan-dup",
+    "m": "встаньте"
+   },
+   {
+    "p": "an‿orange",
+    "like": "a-norange",
+    "m": "один апельсин"
+   }
+  ]
+ },
+ {
+  "title": "Где слова сливаются?",
+  "type": "gaps",
+  "tip": "Коснитесь серых кнопок между словами: где слова сливаются, ставим 🔗. Потом нажмите «Проверить».",
+  "items": [
+   {
+    "p": "I have‿a cat."
+   },
+   {
+    "p": "Look‿at‿it!"
+   },
+   {
+    "p": "This‿is my dog."
+   },
+   {
+    "p": "Get‿up‿at six."
+   },
+   {
+    "p": "Sit‿on the chair."
+   },
+   {
+    "p": "It's‿an‿egg."
+   },
+   {
+    "p": "Pick‿it‿up!"
+   }
+  ]
+ },
+ {
+  "title": "Лёгкие слова",
+  "type": "weak",
+  "tip": "Эти маленькие слова во фразе звучат очень коротко и легко. Послушайте сначала отдельно, потом во фразе.",
+  "items": [
+   {
+    "w": "a",
+    "p": "a cat",
+    "like": "ə cat"
+   },
+   {
+    "w": "the",
+    "p": "the dog",
+    "like": "thə dog"
+   },
+   {
+    "w": "and",
+    "p": "fish and chips",
+    "like": "fish 'n' chips"
+   },
+   {
+    "w": "of",
+    "p": "a cup of tea",
+    "like": "a cup ə tea"
+   },
+   {
+    "w": "to",
+    "p": "go to school",
+    "like": "go tə school"
+   },
+   {
+    "w": "can",
+    "p": "I can swim",
+    "like": "I kən swim"
+   },
+   {
+    "w": "for",
+    "p": "for you",
+    "like": "fə you"
+   }
+  ]
+ },
+ {
+  "title": "Какое маленькое слово спряталось?",
+  "type": "hide",
+  "tip": "Послушайте и найдите маленькое слово, которое спряталось во фразе. Оно звучит быстро и легко, слушайте внимательно!",
+  "items": [
+   {
+    "blank": "fish ___ chips",
+    "say": "fish and chips",
+    "r": "and",
+    "opts": [
+     "and",
+     "in",
+     "on"
+    ]
+   },
+   {
+    "blank": "a cup ___ tea",
+    "say": "a cup of tea",
+    "r": "of",
+    "opts": [
+     "off",
+     "of",
+     "on"
+    ]
+   },
+   {
+    "blank": "go ___ school",
+    "say": "go to school",
+    "r": "to",
+    "opts": [
+     "the",
+     "a",
+     "to"
+    ]
+   },
+   {
+    "blank": "I ___ swim.",
+    "say": "I can swim.",
+    "r": "can",
+    "opts": [
+     "am",
+     "can",
+     "and"
+    ]
+   },
+   {
+    "blank": "a glass ___ water",
+    "say": "a glass of water",
+    "r": "of",
+    "opts": [
+     "of",
+     "on",
+     "at"
+    ]
+   },
+   {
+    "blank": "a present ___ you",
+    "say": "a present for you",
+    "r": "for",
+    "opts": [
+     "from",
+     "to",
+     "for"
+    ]
+   },
+   {
+    "blank": "Look ___ the board.",
+    "say": "Look at the board.",
+    "r": "at",
+    "opts": [
+     "on",
+     "at",
+     "in"
+    ]
+   },
+   {
+    "blank": "bread ___ butter",
+    "say": "bread and butter",
+    "r": "and",
+    "opts": [
+     "or",
+     "on",
+     "and"
+    ]
+   }
+  ]
+ },
+ {
+  "title": "Читаем кусочками",
+  "type": "chunks",
+  "tip": "Длинную фразу делим на кусочки. Каждый кусочек — на одном дыхании, остановка только у знака |.",
+  "items": [
+   {
+    "p": "My name‿is Ali | and‿I'm from Samarkand."
+   },
+   {
+    "p": "This‿is my father. | He's‿a doctor."
+   },
+   {
+    "p": "I've got‿a brother | and two sisters."
+   },
+   {
+    "p": "Get‿up‿at seven, | have breakfast | and go to school."
+   },
+   {
+    "p": "Look‿at‿it! | It's‿an apple."
+   },
+   {
+    "p": "My favorite color | is blue."
+   }
+  ]
+ },
+ {
+  "title": "Прочитайте сами",
+  "type": "smooth",
+  "tip": "Сначала прочитайте сами на одном дыхании, потом проверьте по звуку. Оцените себя честно!",
+  "items": [
+   {
+    "p": "Stand‿up‿and look‿at‿it."
+   },
+   {
+    "p": "It's‿an‿orange."
+   },
+   {
+    "p": "Come‿in‿and sit‿on the chair."
+   },
+   {
+    "p": "Pick‿it‿up, please."
+   },
+   {
+    "p": "A cup‿of tea for you."
+   }
+  ]
+ },
+ {
+  "title": "Запишу себя",
+  "type": "lines",
+  "tip": "Послушайте фразу, запишите себя и послушайте. Получилось как у человека, а не как у робота?",
+  "lines": [
+   "Look‿at‿it! It's‿an apple.",
+   "Get‿up‿at seven‿and have breakfast.",
+   "This‿is my father‿and this‿is my brother.",
+   "A cup‿of tea for you!",
+   "My name‿is Ali‿and‿I'm from Samarkand."
+  ]
+ }
+];
+const T = {"more": "Дальше →", "soundOf": "Звук:", "name": "Название", "sound": "Звук", "listen": "Слушать", "blend": "Прочитать по звукам", "wordBtn": "Слушать слово", "slideAria": "Проведите пальцем", "slideHint": "👉 Проведите пальцем слева направо: каждая буква говорит свой звук, а в конце получается слово.", "check": "Проверить", "iRead": "Прочитал(а) правильно", "iMissed": "Ошибся(лась)", "great": "Отлично!", "again": "Ничего! Послушайте ещё раз и скажите так же, без остановок:", "readFirst": "Сначала прочитайте сами вслух на одном дыхании. Потом проверьте.", "listenAgain": "Нет, послушайте слово ещё раз. Какой звук следующий?", "tryAgain": "Нет, послушайте ещё раз.", "recMe": "Записать себя", "hearMe": "Послушать себя", "recAgain": "Записать ещё раз", "stop": "Стоп", "recDone": "Послушайте себя. Не было ли пауз между словами? Слились ли слова там, где 🔗?", "noRec": "Здесь запись не работает. Откройте страницу в Google Chrome. А пока прочитайте предложение вслух три раза.", "micOff": "Нет доступа к микрофону. Разрешите его в настройках браузера или прочитайте предложение вслух три раза.", "finPlain": "🎉 Лист пройден! Переходите к следующему.", "finPerfect": "🏆 Блестяще! Всё правильно с первой попытки!", "robot": "🤖 По словам", "together": "🔗 Вместе", "chunks": "🌬️ Кусочками", "like": "Звучит так:", "alone": "Отдельно", "inPhrase": "Во фразе", "gapAria": "Здесь слова сливаются?", "gapNone": "Сначала коснитесь хотя бы одной кнопки.", "gapRight": "Верно! Здесь слова сливаются:", "gapWrong": "Пока не так. Правило: если слово кончается на согласный звук, а следующее начинается с гласного, они сливаются. Попробуйте ещё раз."};
+T.ready = (d, n) => "{d} / {n} готово".replace('{d}', d).replace('{n}', n);
+T.firstTry = (f, n) => "★ {f} / {n} с первой попытки".replace('{f}', f).replace('{n}', n);
+T.finSome = (f, n) => "✅ Лист пройден! С первой попытки: {f} из {n}. Хотите лучше? Нажмите «Пройти лист заново» внизу.".replace('{f}', f).replace('{n}', n);
+
+/* Learn to Read · blending: letters have names and sounds; we read with the SOUNDS and glue them together.
+   Sheet types:
+   steps:  cards one by one (the idea)
+   sounds: the six letters: hear the NAME, hear the SOUND
+   soundq: hear a sound, choose its letter
+   blend:  a word in letter boxes: slide your finger under it, every letter says its sound, at the end the word
+   choose: read the word, choose its picture
+   readit: read the word yourself first, then check with the sound and say if you read it right
+   build:  hear the word, put the letters in order
+   lines:  short sentences: listen, record yourself, listen to yourself */
+const SPEAKER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 5V4L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>';
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(STORE + ":" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(STORE + ":" + k, JSON.stringify(v)); } catch (e) {} }
+};
+const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
+let slow = store.get("slow", false);
+let results = store.get("results", {});
+let voices = [], chosen = store.get("voiceV3", ""), current = 0, keep = [], startTimer = null;
+function loadVoices() {
+  if (!("speechSynthesis" in window)) return;
+  voices = speechSynthesis.getVoices().filter((v) => /^en/i.test(v.lang)).sort((a, b) => rank(b) - rank(a));
+  const sel = $("voice"); sel.textContent = "";
+  voices.forEach((v) => { const o = el("option"); o.value = v.name; o.textContent = v.name.replace(/^(Microsoft|Google)\s+/, ""); sel.append(o); });
+  if (chosen && voices.some((v) => v.name === chosen)) sel.value = chosen;
+  paintAlt();
+}
+function rank(v) { return (/^Google/.test(v.name) ? 4 : /Online|Natural/.test(v.name) ? 3 : 0) + (/en[-_]US/i.test(v.lang) ? 2 : 1); }
+/* Some phone browsers have no English voice: then play the words as audio from Google Translate instead. */
+let useAudio = store.get("clips", true), player = null;
+function playAudio(items, gap) {
+  if (player) { player.onended = player.onerror = null; player.pause(); }
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  clearTimeout(startTimer); clearOn();
+  let i = 0;
+  const next = () => {
+    if (i >= items.length) return;
+    const it = items[i++];
+    const a = new Audio("https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en-US&q=" + encodeURIComponent(it.text));
+    player = a; a.playbackRate = slow ? 0.7 : 1;
+    a.onplaying = () => { $("note").hidden = true; clearOn(); if (it.el) it.el.classList.add("on"); if (it.onstart) it.onstart(); };
+    a.onended = () => { if (it.el) it.el.classList.remove("on"); if (it.done) it.done(); setTimeout(next, gap || 0); };
+    a.onerror = () => { if (it.el) it.el.classList.remove("on"); if ("speechSynthesis" in window && voices.length) { useAudio = false; paintAlt(); speakBack(items.slice(i - 1)); } else $("note").hidden = false; };
+    const p = a.play(); if (p && p.catch) p.catch(() => { $("note").hidden = false; });
+  };
+  next();
+}
+/* the audio voice could not play (no internet): say the rest with the device's own English voice */
+function speakBack(items) {
+  if (!items.length) return;
+  speechSynthesis.cancel(); keep = [];
+  const voice = voices.find((v) => v.name === $("voice").value) || voices[0];
+  items.forEach((it) => {
+    const u = new SpeechSynthesisUtterance(it.text);
+    u.lang = voice ? voice.lang : "en-US"; if (voice) u.voice = voice;
+    u.rate = slow ? 0.72 : 0.9;
+    u.onstart = () => { $("note").hidden = true; clearOn(); if (it.el) it.el.classList.add("on"); if (it.onstart) it.onstart(); };
+    u.onend = () => { if (it.el) it.el.classList.remove("on"); };
+    keep.push(u); speechSynthesis.speak(u);
+  });
+}
+setTimeout(() => { if (!("speechSynthesis" in window) || !voices.length) { useAudio = true; paintAlt(); } }, 2000);
+function paintAlt() { $("alt-voice").setAttribute("aria-pressed", String(useAudio)); $("alt-voice").hidden = useAudio; const many = voices.length > 1 && !useAudio; $("voice").hidden = $("voice-label").hidden = !many; }
+$("alt-voice").addEventListener("click", () => { useAudio = !useAudio; store.set("clips", useAudio); paintAlt(); if (useAudio) playAudio([{ text: "Hello!" }]); else if ("speechSynthesis" in window) speechSynthesis.cancel(); });
+paintAlt();
+function speak(text, node, done) {
+  if (!text) return;
+  const conv = [{ text, el: node, done }];
+  if (useAudio || !("speechSynthesis" in window)) { playAudio(conv); return; }
+  speechSynthesis.cancel(); clearOn();
+  const voice = voices.find((v) => v.name === $("voice").value) || voices[0];
+  clearTimeout(startTimer);
+  startTimer = setTimeout(() => { useAudio = true; playAudio(conv); }, 2500);
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = voice ? voice.lang : "en-US"; if (voice) u.voice = voice;
+  u.rate = slow ? 0.72 : 0.9;
+  u.onstart = () => { clearTimeout(startTimer); $("note").hidden = true; clearOn(); if (node) node.classList.add("on"); };
+  u.onend = () => { if (node) node.classList.remove("on"); clearTimeout(startTimer); if (done) done(); };
+  u.onerror = (e) => { if (node) node.classList.remove("on"); if (e.error !== "canceled" && e.error !== "interrupted") { clearTimeout(startTimer); if (!useAudio) { useAudio = true; playAudio(conv); } } };
+  keep = [u]; speechSynthesis.speak(u);
+}
+function clearOn() { document.querySelectorAll(".on").forEach((n) => n.classList.remove("on")); }
+
+
+
+/* ---------- letter sounds: Mr. Dilshod's own recordings (sounds/s.m4a …); the phone's voice can only say letter NAMES ---------- */
+const SOUND_URL = "https://mr-dilshod.github.io/sounds/";
+let clip = null, chain = [];
+function stopAll() { chain.forEach(clearTimeout); chain = []; if (clip) { clip.onended = clip.onerror = null; try { clip.pause(); } catch (e) {} } if ("speechSynthesis" in window) speechSynthesis.cancel(); if (player) { player.onended = player.onerror = null; try { player.pause(); } catch (e) {} } clearOn(); }
+function sound(l, node, done) {
+  if (clip) { clip.onended = clip.onerror = null; try { clip.pause(); } catch (e) {} }
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  const a = new Audio(SOUND_URL + l + ".m4a"); clip = a;
+  if (node) node.classList.add("on");
+  const end = () => { if (node) node.classList.remove("on"); if (done) done(); };
+  a.onended = end;
+  a.onerror = () => { $("snote").hidden = false; end(); };
+  const p = a.play(); if (p && p.catch) p.catch(() => { $("snote").hidden = false; end(); });
+}
+function letterName(l, node) { stopAll(); speak(l.toUpperCase(), node); }
+function count(s) { const S = SHEETS[s]; return S.type === "steps" || S.type === "idea" ? S.steps.length : S.type === "sounds" ? S.letters.length : S.type === "lines" ? S.lines.length : S.items.length; }
+function key(i) { return current + ":" + i; }
+function save(i, first) { if (!(key(i) in results)) { results[key(i)] = first; store.set("results", results); } updateCount(); paintNav(); }
+function score(s) { const n = count(s); let done = 0, first = 0; for (let i = 0; i < n; i++) { const r = results[s + ":" + i]; if (r !== undefined) { done++; if (r) first++; } } return { n, done, first }; }
+function isQuiz(S) { return ["soundq", "choose", "readit", "build", "gaps", "hide", "smooth"].indexOf(S.type) > -1; }
+function updateCount() {
+  const c = document.querySelector(".count"); if (!c) return;
+  const S = SHEETS[current], { n, done, first } = score(current), quiz = isQuiz(S);
+  c.textContent = quiz ? T.firstTry(first, n) : T.ready(done, n);
+  const fin = $("finish");
+  if (fin) { fin.hidden = done < n; fin.textContent = !quiz ? T.finPlain : first === n ? T.finPerfect : T.finSome(first, n); }
+}
+function paintNav() { [...$("nav").children].forEach((b, i) => { const s = score(i); b.classList.toggle("full", s.done === s.n); }); }
+function feedback(card, good, html) { let fb = card.querySelector(".fb"); if (!fb) { fb = el("p", "fb"); card.append(fb); } fb.className = "fb " + (good ? "good" : "bad"); fb.innerHTML = html; }
+
+function renderSteps(S, box) {
+  let shown = 0; while (shown < S.steps.length && (key(shown) in results)) shown++;
+  const list = el("div", "items"); box.append(list);
+  const more = el("button", "say", T.more); more.type = "button";
+  function add(i) {
+    const st = S.steps[i], card = el("div", "card"), top = el("div", "qrow");
+    const big = el("span", "word plain", "<span></span>"); big.lastChild.textContent = st.big; top.append(big);
+    if (st.snd) { const b = el("button", "say small", "🔊 " + T.soundOf + " " + st.snd); b.type = "button"; b.addEventListener("click", () => sound(st.snd, b)); top.append(b); }
+    if (st.word) { const b = el("button", "say small alt", SPEAKER + " " + st.word); b.type = "button"; b.addEventListener("click", () => { stopAll(); speak(st.word, b); }); top.append(b); }
+    card.append(top, el("p", "steptext", st.text)); list.append(card); save(i, true);
+  }
+  for (let i = 0; i < Math.max(1, shown); i++) add(i);
+  shown = Math.max(1, shown);
+  more.addEventListener("click", () => { if (shown < S.steps.length) { add(shown++); list.lastChild.scrollIntoView({ behavior: "smooth", block: "center" }); } more.hidden = shown >= S.steps.length; });
+  more.hidden = shown >= S.steps.length; box.append(more);
+}
+/* the six letters: the name (what the alphabet song says) and the sound (what reading uses) */
+function renderSounds(S, box) {
+  const grid = el("div", "lgrid");
+  S.letters.forEach((L, i) => {
+    const card = el("div", "lcard" + ((key(i) in results) ? " heard" : ""));
+    card.append(el("span", "lbig", L.l), el("span", "lemo", L.emo));
+    const nb = el("button", "opt", "🔤 " + T.name); nb.type = "button";
+    const sb = el("button", "say", "🔊 " + T.sound); sb.type = "button";
+    nb.addEventListener("click", () => letterName(L.l, nb));
+    sb.addEventListener("click", () => { stopAll(); sound(L.l, card); card.classList.add("heard"); save(i, true); });
+    card.append(el("p", "lhow", L.how), nb, sb); grid.append(card);
+  });
+  box.append(grid);
+}
+function answerButtons(card, i, opts, right, why, onRight) {
+  const box = el("div", "opts"); card.append(box); let tries = 0;
+  const btns = opts.map((t) => {
+    const b = el("button", "opt big"); b.type = "button"; b.textContent = t;
+    b.addEventListener("click", () => {
+      if (card.classList.contains("solved")) return;
+      if (t === right) { solve(); save(i, tries === 0); if (onRight) onRight(); }
+      else { tries++; b.classList.add("wrong"); b.disabled = true; feedback(card, false, T.tryAgain); }
+    });
+    box.append(b); return b;
+  });
+  function solve() { card.classList.add("solved"); btns.forEach((b) => { b.disabled = true; if (b.textContent === right) b.classList.add("right"); }); feedback(card, true, "👍 " + why); }
+  if (key(i) in results) solve();
+}
+function renderSoundQ(S, box) {
+  const items = el("div", "items");
+  S.items.forEach((it, i) => {
+    const card = el("div", "card"), row = el("div", "qrow"); row.append(el("span", "num", (i + 1) + "."));
+    const play = el("button", "word", SPEAKER + "<span></span>"); play.type = "button"; play.lastChild.textContent = T.listen;
+    play.addEventListener("click", () => { stopAll(); sound(it.s, play); });
+    row.append(play); card.append(row);
+    answerButtons(card, i, it.opts, it.s, it.why);
+    items.append(card);
+  });
+  box.append(items);
+}
+/* blending: letters light up one by one with their sounds, come closer, and the word is said */
+function blendCard(it, i, onDone) {
+  const card = el("div", "card blendc");
+  const row = el("div", "qrow"); row.append(el("span", "num", (i + 1) + "."), el("span", "emo2", it.emo || ""));
+  const word = el("div", "bword"); const boxes = it.w.split("").map((ch) => { const b = el("span", "bl"); b.textContent = ch; word.append(b); return b; });
+  const slide = el("input", "slide"); slide.type = "range"; slide.min = 0; slide.max = 100; slide.value = 0; slide.setAttribute("aria-label", T.slideAria);
+  const go = el("button", "say", "▶ " + T.blend); go.type = "button";
+  const wb = el("button", "opt", SPEAKER + " " + T.wordBtn); wb.type = "button"; wb.hidden = true;
+  const mean = el("p", "fb good"); mean.hidden = true; mean.innerHTML = "✅ <b>" + it.w + "</b> " + (it.m ? "— " + it.m : "");
+  let last = -1;
+  function finish() { word.classList.add("glued"); boxes.forEach((b) => b.classList.add("on2")); speak(it.w, word); wb.hidden = false; mean.hidden = false; onDone(); }
+  function reset() { word.classList.remove("glued"); boxes.forEach((b) => b.classList.remove("on2", "on")); last = -1; }
+  slide.addEventListener("input", () => {
+    const v = +slide.value, n = boxes.length, idx = Math.min(n - 1, Math.floor(v / (100 / (n + 0.6))));
+    if (v < 3) { reset(); return; }
+    if (idx > last) { for (let k = last + 1; k <= idx; k++) boxes[k].classList.add("on2"); last = idx; stopAll(); sound(it.w[idx], boxes[idx]); }
+    if (v >= 97 && !word.classList.contains("glued")) { stopAll(); finish(); }
+  });
+  go.addEventListener("click", () => {
+    stopAll(); reset(); slide.value = 0; let k = 0, gap = slow ? 750 : 450;
+    const step = () => {
+      if (k < boxes.length) { const b = boxes[k], l = it.w[k]; b.classList.add("on2"); slide.value = Math.round((k + 1) * 100 / (boxes.length + 0.6)); k++; sound(l, b, () => chain.push(setTimeout(step, gap))); }
+      else { slide.value = 100; chain.push(setTimeout(finish, 250)); }
+    };
+    step();
+  });
+  wb.addEventListener("click", () => { stopAll(); speak(it.w, wb); });
+  const ctr = el("div", "opts"); ctr.append(go, wb);
+  card.append(row, word, slide, el("p", "hint", T.slideHint), ctr, mean);
+  return { card, solved: () => { word.classList.add("glued"); boxes.forEach((b) => b.classList.add("on2")); wb.hidden = false; mean.hidden = false; } };
+}
+function renderBlend(S, box) {
+  const items = el("div", "items");
+  S.items.forEach((it, i) => { const c = blendCard(it, i, () => save(i, true)); if (key(i) in results) c.solved(); items.append(c.card); });
+  box.append(items);
+}
+function renderChoose(S, box) {
+  const items = el("div", "items");
+  S.items.forEach((it, i) => {
+    const card = el("div", "card"), row = el("div", "qrow"); row.append(el("span", "num", (i + 1) + "."));
+    const w = el("span", "word plain bigw"); w.textContent = it.w; row.append(w); card.append(row);
+    answerButtons(card, i, it.opts, it.r, it.why, () => speak(it.w, w));
+    items.append(card);
+  });
+  box.append(items);
+}
+/* read it yourself first, then check: honest self-check, the first try counts */
+function renderReadIt(S, box) {
+  const items = el("div", "items");
+  S.items.forEach((it, i) => {
+    const card = el("div", "card"), row = el("div", "qrow"); row.append(el("span", "num", (i + 1) + "."));
+    const w = el("span", "word plain bigw"); w.textContent = it.w; row.append(w); card.append(row);
+    const chk = el("button", "say", "👂 " + T.check); chk.type = "button";
+    const yes = el("button", "opt", "✅ " + T.iRead); yes.type = "button";
+    const no = el("button", "opt", "🔁 " + T.iMissed); no.type = "button";
+    const ctr = el("div", "opts"); ctr.append(chk); const ans = el("div", "opts"); ans.append(yes, no); ans.hidden = true;
+    chk.addEventListener("click", () => { stopAll(); speak(it.w, w); ans.hidden = false; });
+    const done = (ok) => { card.classList.add("solved"); ans.hidden = true; chk.textContent = "🔊 " + it.w; feedback(card, ok, ok ? "🌟 " + T.great + (it.m ? " <b>" + it.w + "</b> — " + it.m : "") : "💪 " + T.again + " " + it.w.split("").join(" – ") + " → <b>" + it.w + "</b>"); };
+    yes.addEventListener("click", () => { save(i, true); done(true); });
+    no.addEventListener("click", () => { save(i, false); done(false); });
+    if (key(i) in results) done(results[key(i)]);
+    card.append(el("p", "hint", T.readFirst), ctr, ans); items.append(card);
+  });
+  box.append(items);
+}
+/* hear the word and put the letters in order */
+function renderBuild(S, box) {
+  const items = el("div", "items");
+  S.items.forEach((it, i) => {
+    const card = el("div", "card"), row = el("div", "qrow"); row.append(el("span", "num", (i + 1) + "."));
+    const play = el("button", "word", SPEAKER + "<span></span>"); play.type = "button"; play.lastChild.textContent = T.listen;
+    play.addEventListener("click", () => { stopAll(); speak(it.w, play); });
+    row.append(play, el("span", "emo2", it.emo || "")); card.append(row);
+    const slots = el("div", "bword"), sl = it.w.split("").map(() => { const s = el("span", "bl empty"); s.textContent = "_"; slots.append(s); return s; });
+    const pool = el("div", "opts"); let pos = 0, tries = 0;
+    const letters = it.mix.split("");
+    letters.forEach((ch) => {
+      const b = el("button", "opt big"); b.type = "button"; b.textContent = ch;
+      b.addEventListener("click", () => {
+        if (card.classList.contains("solved")) return;
+        if (ch === it.w[pos]) { sl[pos].textContent = ch; sl[pos].classList.remove("empty"); stopAll(); sound(ch, sl[pos]); pos++; b.disabled = true; b.classList.add("right");
+          if (pos === it.w.length) { card.classList.add("solved"); save(i, tries === 0); chain.push(setTimeout(() => speak(it.w, slots), 500)); feedback(card, true, "👍 <b>" + it.w + "</b>" + (it.m ? " — " + it.m : "")); } }
+        else { tries++; b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); feedback(card, false, T.listenAgain); }
+      });
+      pool.append(b);
+    });
+    if (key(i) in results) { sl.forEach((s, k) => { s.textContent = it.w[k]; s.classList.remove("empty"); }); card.classList.add("solved"); [...pool.children].forEach((b) => b.disabled = true); feedback(card, true, "👍 <b>" + it.w + "</b>" + (it.m ? " — " + it.m : "")); }
+    card.append(slots, pool); items.append(card);
+  });
+  box.append(items);
+}
+let rec = null, recBtn = null;
+function renderLines(S, box) {
+  const items = el("div", "items");
+  S.lines.forEach((line, i) => {
+    const card = el("div", "card"), row = el("div", "qrow"); row.append(el("span", "num", (i + 1) + "."));
+    const lb = el("button", "word sentence", SPEAKER + "<span></span>"); lb.type = "button"; lb.lastChild.innerHTML = links(line);
+    lb.addEventListener("click", () => { stopAll(); speak(plain(line), lb); });
+    row.append(lb); card.append(row);
+    const ctr = el("div", "opts");
+    const mic = el("button", "say", "🎙️ " + T.recMe); mic.type = "button";
+    const me = el("button", "opt", "▶ " + T.hearMe); me.type = "button"; me.hidden = true;
+    let url = null;
+    me.addEventListener("click", () => { if (url) new Audio(url).play().catch(() => {}); });
+    mic.addEventListener("click", async () => {
+      if (rec && rec.state === "recording") { rec.stop(); return; }
+      if (!navigator.mediaDevices || !window.MediaRecorder) { feedback(card, false, T.noRec); save(i, true); return; }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const chunks = []; rec = new MediaRecorder(stream); recBtn = mic;
+        rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+        rec.onstop = () => {
+          stream.getTracks().forEach((t) => t.stop()); if (url) URL.revokeObjectURL(url);
+          url = URL.createObjectURL(new Blob(chunks, { type: rec.mimeType || "audio/webm" }));
+          mic.innerHTML = "🎙️ " + T.recAgain; mic.classList.remove("rec"); me.hidden = false;
+          new Audio(url).play().catch(() => {}); feedback(card, true, "👂 " + T.recDone); save(i, true);
+        };
+        rec.start(); mic.innerHTML = "⏹️ " + T.stop; mic.classList.add("rec");
+        setTimeout(() => { if (rec && rec.state === "recording" && recBtn === mic) rec.stop(); }, 15000);
+      } catch (e) { feedback(card, false, T.micOff); save(i, true); }
+    });
+    ctr.append(mic, me); card.append(ctr); items.append(card);
+  });
+  box.append(items);
+}
+/* ---------- Step 9: reading in one breath ---------- */
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const plain = (s) => s.replace(/‿/g, " ").replace(/ \| /g, " ");
+const links = (s) => esc(s.replace(/ \| /g, " ")).replace(/‿/g, '<span class="lk">‿</span>');
+function sayList(list, gap, done) { let k = 0; const nx = () => { if (k >= list.length) { if (done) done(); return; } const it = list[k++]; speak(it.t, it.n, () => chain.push(setTimeout(nx, gap))); }; nx(); }
+function robot(text, node) { stopAll(); sayList(plain(text).split(/\s+/).map((w) => ({ t: w, n: node })), slow ? 800 : 550); }
+function bigPhrase(s) { const w = el("span", "word plain phrase"); w.innerHTML = links(s); return w; }
+function twoButtons(text, node, onSmooth) {
+  const box = el("div", "opts");
+  const r = el("button", "opt", T.robot); r.type = "button"; r.addEventListener("click", () => robot(text, node));
+  const t = el("button", "say", T.together); t.type = "button"; t.addEventListener("click", () => { stopAll(); speak(plain(text), node); if (onSmooth) onSmooth(); });
+  box.append(r, t); return box;
+}
+function renderIdea(S, box) {
+  let shown = 0; while (shown < S.steps.length && (key(shown) in results)) shown++;
+  const list = el("div", "items"); box.append(list);
+  const more = el("button", "say", T.more); more.type = "button";
+  function add(i) {
+    const st = S.steps[i], card = el("div", "card");
+    const big = el("span", "word plain", "<span></span>"); big.lastChild.textContent = st.big;
+    const ph = el("p", "like", ""); ph.innerHTML = "<b>" + links(st.smooth) + "</b>";
+    card.append(big, el("p", "steptext", st.text), ph, twoButtons(st.smooth, ph));
+    list.append(card); save(i, true);
+  }
+  shown = Math.max(1, shown); for (let i = 0; i < shown; i++) add(i);
+  more.addEventListener("click", () => { if (shown < S.steps.length) { add(shown++); list.lastChild.scrollIntoView({ behavior: "smooth", block: "center" }); } more.hidden = shown >= S.steps.length; });
+  more.hidden = shown >= S.steps.length; box.append(more);
+}
+function renderLink(S, box) {
+  const items = el("div", "items");
+  S.items.forEach((it, i) => {
+    const card = el("div", "card" + ((key(i) in results) ? " solved" : "")), row = el("div", "qrow");
+    const ph = bigPhrase(it.p); row.append(el("span", "num", (i + 1) + "."), ph); card.append(row);
+    const like = el("p", "like"); like.innerHTML = T.like + " <b>«" + esc(it.like) + "»</b>" + (it.m ? " · " + esc(it.m) : "");
+    card.append(like, twoButtons(it.p, ph, () => { card.classList.add("solved"); save(i, true); }));
+    items.append(card);
+  });
+  box.append(items);
+}
+function renderGaps(S, box) {
+  const items = el("div", "items");
+  S.items.forEach((it, i) => {
+    const card = el("div", "card"), row = el("div", "qrow"); row.append(el("span", "num", (i + 1) + "."));
+    const words = it.p.replace(/‿/g, " ").split(" "), right = [], gaps = [];
+    it.p.split(/( |‿)/).filter((x) => x === " " || x === "‿").forEach((x, k) => { if (x === "‿") right.push(k); });
+    const line = el("div", "gline");
+    words.forEach((w, k) => {
+      const s = el("span", "gw"); s.textContent = w; line.append(s);
+      if (k < words.length - 1) { const g = el("button", "gap", "＋"); g.type = "button"; g.setAttribute("aria-pressed", "false"); g.setAttribute("aria-label", T.gapAria);
+        g.addEventListener("click", () => { if (card.classList.contains("solved")) return; const on = g.getAttribute("aria-pressed") !== "true"; g.setAttribute("aria-pressed", String(on)); g.textContent = on ? "‿" : "＋"; });
+        gaps.push(g); line.append(g); }
+    });
+    row.append(line); card.append(row);
+    const play = el("button", "opt", SPEAKER + " " + T.listen); play.type = "button"; play.addEventListener("click", () => { stopAll(); speak(plain(it.p), line); });
+    const chk = el("button", "say", "✔ " + T.check); chk.type = "button";
+    const ctr = el("div", "opts"); ctr.append(play, chk); card.append(ctr);
+    let tries = 0;
+    const solve = () => { card.classList.add("solved"); gaps.forEach((g, k) => { const on = right.indexOf(k) > -1; g.setAttribute("aria-pressed", String(on)); g.textContent = on ? "‿" : "＋"; g.disabled = true; }); chk.hidden = true; feedback(card, true, "👍 " + T.gapRight + " <b>" + links(it.p) + "</b>"); };
+    chk.addEventListener("click", () => {
+      const sel = gaps.map((g, k) => g.getAttribute("aria-pressed") === "true" ? k : -1).filter((k) => k > -1);
+      if (!sel.length) { feedback(card, false, T.gapNone); return; }
+      if (sel.join() === right.join()) { solve(); save(i, tries === 0); stopAll(); speak(plain(it.p), line); }
+      else { tries++; feedback(card, false, T.gapWrong); }
+    });
+    if (key(i) in results) solve();
+    items.append(card);
+  });
+  box.append(items);
+}
+function renderWeak(S, box) {
+  const grid = el("div", "lgrid");
+  S.items.forEach((it, i) => {
+    const card = el("div", "lcard" + ((key(i) in results) ? " heard" : ""));
+    const big = el("span", "lbig"); big.textContent = it.w;
+    const a = el("button", "opt", "🔤 " + T.alone); a.type = "button"; a.addEventListener("click", () => { stopAll(); speak(it.w, big); });
+    const ph = el("p", "lhow"); ph.innerHTML = "<b>" + esc(it.p) + "</b><br>→ «" + esc(it.like) + "»";
+    const b = el("button", "say", "🔊 " + T.inPhrase); b.type = "button"; b.addEventListener("click", () => { stopAll(); speak(it.p, card); card.classList.add("heard"); save(i, true); });
+    card.append(big, a, ph, b); grid.append(card);
+  });
+  box.append(grid);
+}
+function renderHide(S, box) {
+  const items = el("div", "items");
+  S.items.forEach((it, i) => {
+    const card = el("div", "card"), row = el("div", "qrow"); row.append(el("span", "num", (i + 1) + "."));
+    const play = el("button", "word", SPEAKER + "<span></span>"); play.type = "button"; play.lastChild.textContent = T.listen;
+    play.addEventListener("click", () => { stopAll(); speak(it.say, play); });
+    const s = el("span", "word plain phrase"); s.textContent = it.blank;
+    row.append(play); card.append(row, s);
+    answerButtons(card, i, it.opts, it.r, "<b>" + esc(it.say) + "</b>", () => { s.textContent = it.say; speak(it.say, s); });
+    if (key(i) in results) s.textContent = it.say;
+    items.append(card);
+  });
+  box.append(items);
+}
+function renderChunks(S, box) {
+  const items = el("div", "items");
+  S.items.forEach((it, i) => {
+    const card = el("div", "card" + ((key(i) in results) ? " solved" : "")), row = el("div", "qrow"); row.append(el("span", "num", (i + 1) + "."));
+    const parts = it.p.split(" | "), line = el("div", "chunks"), nodes = [];
+    parts.forEach((p, k) => { if (k) line.append(el("span", "bar", "|")); const c = el("span", "chunk"); c.innerHTML = links(p); nodes.push(c); line.append(c); });
+    row.append(line); card.append(row);
+    const box2 = el("div", "opts");
+    const r = el("button", "opt", T.robot); r.type = "button"; r.addEventListener("click", () => robot(it.p, line));
+    const c = el("button", "say", T.chunks); c.type = "button";
+    c.addEventListener("click", () => { stopAll(); sayList(parts.map((p, k) => ({ t: plain(p), n: nodes[k] })), slow ? 600 : 380); card.classList.add("solved"); save(i, true); });
+    box2.append(r, c); card.append(box2); items.append(card);
+  });
+  box.append(items);
+}
+function renderSmooth(S, box) {
+  const items = el("div", "items");
+  S.items.forEach((it, i) => {
+    const card = el("div", "card"), row = el("div", "qrow"); row.append(el("span", "num", (i + 1) + "."));
+    const w = bigPhrase(it.p); row.append(w); card.append(row);
+    const chk = el("button", "say", "👂 " + T.check); chk.type = "button";
+    const yes = el("button", "opt", "✅ " + T.iRead); yes.type = "button";
+    const no = el("button", "opt", "🔁 " + T.iMissed); no.type = "button";
+    const ctr = el("div", "opts"); ctr.append(chk); const ans = el("div", "opts"); ans.append(yes, no); ans.hidden = true;
+    chk.addEventListener("click", () => { stopAll(); speak(plain(it.p), w); if (!card.classList.contains("solved")) ans.hidden = false; });
+    const done = (ok) => { card.classList.add("solved"); ans.hidden = true; chk.innerHTML = "🔊 " + T.listen; feedback(card, ok, ok ? "🌟 " + T.great : "💪 " + T.again + " <b>" + links(it.p) + "</b>"); };
+    yes.addEventListener("click", () => { save(i, true); done(true); });
+    no.addEventListener("click", () => { save(i, false); done(false); });
+    if (key(i) in results) done(results[key(i)]);
+    card.append(el("p", "hint", T.readFirst), ctr, ans); items.append(card);
+  });
+  box.append(items);
+}
+
+function render() {
+  if (rec && rec.state === "recording") rec.stop();
+  stopAll();
+  const S = SHEETS[current], root = $("sheet"); root.textContent = "";
+  const head = el("div", "sheet-head"), h2 = el("h2"); h2.textContent = (current + 1) + ". " + S.title;
+  head.append(h2, el("span", "count")); root.append(head, el("p", "tip", S.tip));
+  ({ steps: renderSteps, sounds: renderSounds, soundq: renderSoundQ, blend: renderBlend, choose: renderChoose, readit: renderReadIt, build: renderBuild, lines: renderLines, idea: renderIdea, link: renderLink, gaps: renderGaps, weak: renderWeak, hide: renderHide, chunks: renderChunks, smooth: renderSmooth })[S.type](S, root, current);
+  const fin = el("p", "done"); fin.id = "finish"; fin.hidden = true; root.append(fin);
+  [...$("nav").children].forEach((b, i) => { if (i === current) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
+  $("prev").disabled = current === 0; $("next").disabled = current === SHEETS.length - 1;
+  updateCount(); paintNav();
+}
+function go(i, scroll) { current = i; try { history.replaceState(null, "", "#ws" + (i + 1)); } catch (e) {} render(); if (scroll !== false) window.scrollTo(0, 0); }
+function fromHash() { const m = /^#ws([1-9])$/.exec(location.hash); return m && +m[1] <= SHEETS.length ? Number(m[1]) - 1 : 0; }
+function paintSpeed() { $("speed-normal").setAttribute("aria-pressed", String(!slow)); $("speed-slow").setAttribute("aria-pressed", String(slow)); }
+SHEETS.forEach((s, i) => { const b = el("button"); b.type = "button"; b.textContent = i + 1; b.setAttribute("aria-label", (i + 1) + ". " + s.title); b.title = s.title; b.addEventListener("click", () => go(i, false)); $("nav").append(b); });
+$("prev").addEventListener("click", () => go(current - 1));
+$("next").addEventListener("click", () => go(current + 1));
+$("speed-normal").addEventListener("click", () => { slow = false; store.set("slow", slow); paintSpeed(); });
+$("speed-slow").addEventListener("click", () => { slow = true; store.set("slow", slow); paintSpeed(); });
+$("voice").addEventListener("change", (e) => { chosen = e.target.value; store.set("voiceV3", chosen); });
+$("reset").addEventListener("click", () => { Object.keys(results).forEach((k) => { if (k.startsWith(current + ":")) delete results[k]; }); store.set("results", results); render(); });
+if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.addEventListener && speechSynthesis.addEventListener("voiceschanged", loadVoices); }
+paintSpeed(); current = fromHash(); render();
+
+</script>
+<script>/* full screen from the first tap, and again on the next tap if it was left (iPhones have no full screen) */
+(function () { function fs() { var d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen;
+  if (!f || document.fullscreenElement || document.webkitFullscreenElement) return;
+  try { var r = f.call(d, { navigationUI: "hide" }); if (r && r.catch) r.catch(function () {}); } catch (e) {} }
+  document.addEventListener("click", fs, true); document.addEventListener("keydown", fs, true); })();</script>
+<script>/* an old copy kept by the browser checks for a newer one and swaps itself */
+(function(){try{if(!/^https?:/.test(location.protocol))return;var v=document.querySelector('meta[name="ver"]').content;
+fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=/<meta name="ver" content="([^"]+)"/.exec(t);
+if(m&&m[1]!==v)location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash)}).catch(function(){})}catch(e){}})();</script>
+<style>.tile .tw,.tile,.card .word{overflow-wrap:normal;word-break:normal}.steppic svg { display: block; width: 100%; max-width: 320px; height: auto; margin: 12px auto 4px; }
+</style>
+<script>/* big phone text or a narrow phone: a long word gets a little smaller instead of breaking in the middle */
+(function () {
+  var busy = false;
+  function wide(n) { var p = n.parentElement, ps = p && getComputedStyle(p); if (n.scrollWidth > n.clientWidth + 1) return true; if (!p) return false; return n.getBoundingClientRect().right > p.getBoundingClientRect().right - parseFloat(ps.paddingRight) - parseFloat(ps.borderRightWidth) + 1; }
+  function fit() {
+    busy = false;
+    Array.prototype.forEach.call(document.querySelectorAll(".tile, .card .word"), function (n) {
+      if (!n.offsetParent) return;
+      n.style.fontSize = ""; var base = parseFloat(getComputedStyle(n).fontSize), fs = base;
+      while (wide(n) && fs > base * .55) { fs *= .92; n.style.fontSize = fs + "px"; }
+    });
+  }
+  function soon() { if (!busy) { busy = true; requestAnimationFrame(fit); } }
+  window.addEventListener("resize", soon); window.addEventListener("load", soon);
+  if (window.MutationObserver) new MutationObserver(soon).observe(document.documentElement, { childList: true, subtree: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(soon);
+  soon();
+})();</script>
+
+</body>
+</html>
