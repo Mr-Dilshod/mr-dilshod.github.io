@@ -1,0 +1,85 @@
+<!-- Ⓓ English — Learn to Read page for Blogger (compact: one language at a time). Paste into the page editor in HTML view. -->
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Manrope:wght@500;700;800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,600;1,6..96,700&display=swap" rel="stylesheet">
+<style>
+.dE{color-scheme:light;--paper:#F7F3FC;--card:#FFFFFF;--ink:31,42,68;--line:rgba(var(--ink),.14);--soft:#5A6478;--text:#1F2A44;--p1:#8A4FC7;--p2:#6E36A8;--wm:#13213F;
+  --serif:'Fraunces',Georgia,'Times New Roman',serif;--sans:'Manrope','Segoe UI',system-ui,sans-serif;--mark:'Bodoni Moda','Playfair Display',Georgia,serif;
+  background:var(--paper);color:var(--text);font:500 16px/1.4 var(--sans);-webkit-font-smoothing:antialiased;max-width:820px;margin:0 auto;border-radius:18px;overflow:hidden;text-align:left}
+.dE *{box-sizing:border-box}.dE p{margin:0}
+.dE .top{display:flex;align-items:center;padding:12px 18px;border-bottom:3px solid rgba(var(--ink),.07)}
+.dE .brand{display:inline-flex;align-items:center;gap:8px}
+.dE .badge{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#1D3461,#0F1F3D 70%);box-shadow:inset 0 0 0 1.5px #E7B95B;font:italic 700 17px/1 var(--mark);color:#E7B95B}
+.dE .wm{font:600 21px/1 var(--mark);letter-spacing:.02em;color:var(--wm)}
+.dE .main{padding:16px 16px 20px;display:grid;gap:14px}
+.dE .hero{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,#8A4FC7,#5E2A96);box-shadow:0 8px 20px rgba(94,42,150,.22)}
+.dE .hero .eye{font:800 11px/1.3 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#E6D4FF;margin:0 0 4px}
+.dE h1{font:800 clamp(26px,7vw,36px)/1.1 var(--serif);margin:0;letter-spacing:-.015em;color:#FFF}
+.post-body .dE h1{color:#FFFFFF!important;font-family:var(--serif)!important;text-align:left!important;margin:0!important;line-height:1.1!important}
+.post-body .dE h1::after{content:none!important;display:none!important}
+.dE .hero .meta{color:#F1E8FF;font-size:13px;margin-top:4px}
+.dE .hero .ab{flex:none;width:48px;height:48px;border-radius:13px;display:grid;place-items:center;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35);color:#FFF;font:800 21px/1 var(--serif);transform:rotate(-4deg)}
+.dE .tabs input{position:absolute;opacity:0;pointer-events:none}
+.dE .tabbar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:5px}
+.dE .tabbar label{cursor:pointer;text-align:center;padding:9px 4px;border-radius:10px;font-weight:800;font-size:15px;color:var(--soft);user-select:none;white-space:nowrap}
+.dE .pane{display:none;margin-top:12px;grid-template-columns:1fr;gap:8px}
+.dE #lr-ru:checked~.tabbar label[for=lr-ru],.dE #lr-tg:checked~.tabbar label[for=lr-tg],.dE #lr-uz:checked~.tabbar label[for=lr-uz]{background:var(--p2);color:#FFF}
+.dE #lr-ru:checked~.p-ru,.dE #lr-tg:checked~.p-tg,.dE #lr-uz:checked~.p-uz{display:grid}
+.dE a.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--p1);border-radius:12px;padding:10px 12px;text-decoration:none!important;color:var(--text)!important;transition:transform .15s,box-shadow .15s}
+.dE a.row:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(94,42,150,.12)}
+.dE .n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(110,54,168,.12);color:#5E2A96;font-weight:800;font-size:15px}
+.dE .t{flex:1;min-width:0;display:grid;gap:2px}
+.dE .t b{font:800 16px/1.25 var(--sans)!important;color:var(--text)!important}
+.dE .t small{font-size:13px;line-height:1.3;color:var(--soft)}
+.dE .go{flex:none;color:var(--p2);font-weight:800;font-size:18px}
+.dE .tip{font-size:13px;color:var(--soft);text-align:center}
+.dE .foot{padding:10px 18px 14px;font-size:13px;color:var(--soft);border-top:1px solid var(--line)}
+.post-body .dE .foot b{font:600 15px var(--mark)!important;color:var(--wm)!important}
+@media (min-width:640px){.dE .pane{grid-template-columns:1fr 1fr}}
+</style>
+<div class="dE">
+  <div class="top"><span class="brand" aria-label="Ⓓ English"><span class="badge" aria-hidden="true">D</span><span class="wm">English</span></span></div>
+  <div class="main">
+    <div class="hero"><div><p class="eye">Ⓓ English self-study</p><h1>Learn to Read</h1><p class="meta">Учимся читать / Хонданро меомӯзем / Oʻqishni oʻrganamiz</p></div><span class="ab" aria-hidden="true">Aa</span></div>
+    <div class="tabs">
+      <input type="radio" name="lr" id="lr-ru" checked>
+      <input type="radio" name="lr" id="lr-tg">
+      <input type="radio" name="lr" id="lr-uz">
+      <div class="tabbar"><label for="lr-ru">Русский</label><label for="lr-tg">Тоҷикӣ</label><label for="lr-uz">Oʻzbekcha</label></div>
+      <div class="pane p-ru">
+        <a class="row" href="https://mr-dilshod.github.io/soedinyaem-zvuki.html" target="_blank" rel="noopener" title="Открыть"><span class="n">1</span><span class="t"><b>Соединяем звуки</b><small>s – a – t → sat: сливаем звуки в слова.</small></span><span class="go">&#8594;</span></a>
+        <a class="row" href="https://mr-dilshod.github.io/bukvy-obmanshchiki.html" target="_blank" rel="noopener" title="Открыть"><span class="n">2</span><span class="t"><b>Буквы-обманщики</b><small>b или d? yes — не «уес», pen — не «рен».</small></span><span class="go">&#8594;</span></a>
+        <a class="row" href="https://mr-dilshod.github.io/slushay-i-povtoryay.html" target="_blank" rel="noopener" title="Открыть"><span class="n">3</span><span class="t"><b>Слушай и повторяй</b><small>Нажмите на слово, послушайте, повторите.</small></span><span class="go">&#8594;</span></a>
+        <a class="row" href="https://mr-dilshod.github.io/bez-lishnikh-zvukov.html" target="_blank" rel="noopener" title="Открыть"><span class="n">4</span><span class="t"><b>Без лишних звуков</b><small>six — не «сикис», milk — не «милик».</small></span><span class="go">&#8594;</span></a>
+        <a class="row" href="https://mr-dilshod.github.io/ne-pereputay.html" target="_blank" rel="noopener" title="Открыть"><span class="n">5</span><span class="t"><b>Не перепутай!</b><small>Читаем по-английски, а не по-русски.</small></span><span class="go">&#8594;</span></a>
+        <a class="row" href="https://mr-dilshod.github.io/teplyy-zvuk-h.html" target="_blank" rel="noopener" title="Открыть"><span class="n">6</span><span class="t"><b>Тёплый звук H</b><small>Английский h — это не русское «х».</small></span><span class="go">&#8594;</span></a>
+        <a class="row" href="https://mr-dilshod.github.io/zvuk-th.html" target="_blank" rel="noopener" title="Открыть"><span class="n">7</span><span class="t"><b>Звук TH</b><small>Язык между зубами: think и this.</small></span><span class="go">&#8594;</span></a>
+        <a class="row" href="https://mr-dilshod.github.io/dlinnoe-o.html" target="_blank" rel="noopener" title="Открыть"><span class="n">8</span><span class="t"><b>Длинное «о»</b><small>aw, au, augh, al — долгое «о-о-о».</small></span><span class="go">&#8594;</span></a>
+        <a class="row" href="https://mr-dilshod.github.io/na-odnom-dykhanii.html" target="_blank" rel="noopener" title="Открыть"><span class="n">9</span><span class="t"><b>На одном дыхании</b><small>an apple → «a-napple»: читаем слитно.</small></span><span class="go">&#8594;</span></a>
+      </div>
+      <div class="pane p-tg">
+        <a class="row" href="https://mr-dilshod.github.io/sadoho-payvast.html" target="_blank" rel="noopener" title="Кушодан"><span class="n">1</span><span class="t"><b>Садоҳоро пайваст мекунем</b><small>s – a – t → sat: садоҳоро ба калима мепайвандем.</small></span><span class="go">&#8594;</span></a>
+        <a class="row" href="https://mr-dilshod.github.io/harfhoi-fireband.html" target="_blank" rel="noopener" title="Кушодан"><span class="n">2</span><span class="t"><b>Ҳарфҳои фиребанда</b><small>b ё d? yes — «уес» не, pen — «рен» не.</small></span><span class="go">&#8594;</span></a>
+        <a class="row" href="https://mr-dilshod.github.io/shunav-va-takror-kun.html" target="_blank" rel="noopener" title="Кушодан"><span class="n">3</span><span class="t"><b>Гӯш кун ва такрор кун</b><small>Калимаро ламс кунед, гӯш кунед, такрор кунед.</small></span><span class="go">&#8594;</span></a>
+        <a class="row" href="https://mr-dilshod.github.io/be-sadoi-ziyodati.html" target="_blank" rel="noopener" title="Кушодан"><span class="n">4</span><span class="t"><b>Бе садоҳои зиёдатӣ</b><small>six — «сикис» не, milk — «милик» не.</small></span><span class="go">&#8594;</span></a>
+        <a class="row" href="https://mr-dilshod.github.io/omekhta-nakun.html" target="_blank" rel="noopener" title="Кушодан"><span class="n">5</span><span class="t"><b>Омехта накун!</b><small>Англисиро ба тарзи англисӣ мехонем.</small></span><span class="go">&#8594;</span></a>
+        <a class="row" href="https://mr-dilshod.github.io/sadoi-garmi-h.html" target="_blank" rel="noopener" title="Кушодан"><span class="n">6</span><span class="t"><b>Садои гарми H</b><small>h-и англисӣ — «ҳ»-и мо, на «х».</small></span><span class="go">&#8594;</span></a>
+        <a class="row" href="https://mr-dilshod.github.io/sadoi-th.html" target="_blank" rel="noopener" title="Кушодан"><span class="n">7</span><span class="t"><b>Садои TH</b><small>Забон байни дандонҳо: think ва this.</small></span><span class="go">&#8594;</span></a>
+        <a class="row" href="https://mr-dilshod.github.io/o-i-daroz.html" target="_blank" rel="noopener" title="Кушодан"><span class="n">8</span><span class="t"><b>«О»-и дароз</b><small>aw, au, augh, al — «о-о-о»-и дароз.</small></span><span class="go">&#8594;</span></a>
+        <a class="row" href="https://mr-dilshod.github.io/bo-yak-nafas.html" target="_blank" rel="noopener" title="Кушодан"><span class="n">9</span><span class="t"><b>Бо як нафас</b><small>an apple → «a-napple»: пайваста мехонем.</small></span><span class="go">&#8594;</span></a>
+      </div>
+      <div class="pane p-uz">
+        <a class="row" href="https://mr-dilshod.github.io/tovushlarni-ulaymiz.html" target="_blank" rel="noopener" title="Ochish"><span class="n">1</span><span class="t"><b>Tovushlarni ulaymiz</b><small>s – a – t → sat: tovushlarni ulab oʻqiymiz.</small></span><span class="go">&#8594;</span></a>
+        <a class="row" href="https://mr-dilshod.github.io/aldamchi-harflar.html" target="_blank" rel="noopener" title="Ochish"><span class="n">2</span><span class="t"><b>Aldamchi harflar</b><small>b yoki d? yes — «ues» emas, pen — «ren» emas.</small></span><span class="go">&#8594;</span></a>
+        <a class="row" href="https://mr-dilshod.github.io/eshit-va-takrorla.html" target="_blank" rel="noopener" title="Ochish"><span class="n">3</span><span class="t"><b>Eshit va takrorla</b><small>Soʻzni bosing, tinglang, takrorlang.</small></span><span class="go">&#8594;</span></a>
+        <a class="row" href="https://mr-dilshod.github.io/ortiqcha-tovush-yoq.html" target="_blank" rel="noopener" title="Ochish"><span class="n">4</span><span class="t"><b>Ortiqcha tovush yoʻq</b><small>six — «sikis» emas, milk — «milik» emas.</small></span><span class="go">&#8594;</span></a>
+        <a class="row" href="https://mr-dilshod.github.io/chalkashtirma.html" target="_blank" rel="noopener" title="Ochish"><span class="n">5</span><span class="t"><b>Chalkashtirma!</b><small>Inglizchani inglizcha oʻqiymiz.</small></span><span class="go">&#8594;</span></a>
+        <a class="row" href="https://mr-dilshod.github.io/iliq-h-tovushi.html" target="_blank" rel="noopener" title="Ochish"><span class="n">6</span><span class="t"><b>Iliq H tovushi</b><small>Inglizcha h — «x» emas, «havo»dagi kabi.</small></span><span class="go">&#8594;</span></a>
+        <a class="row" href="https://mr-dilshod.github.io/th-tovushi.html" target="_blank" rel="noopener" title="Ochish"><span class="n">7</span><span class="t"><b>TH tovushi</b><small>Til tishlar orasida: think va this.</small></span><span class="go">&#8594;</span></a>
+        <a class="row" href="https://mr-dilshod.github.io/uzun-o.html" target="_blank" rel="noopener" title="Ochish"><span class="n">8</span><span class="t"><b>Uzun «o»</b><small>aw, au, augh, al — uzun «o-o-o».</small></span><span class="go">&#8594;</span></a>
+        <a class="row" href="https://mr-dilshod.github.io/bir-nafasda.html" target="_blank" rel="noopener" title="Ochish"><span class="n">9</span><span class="t"><b>Bir nafasda oʻqiymiz</b><small>an apple → «a-napple»: ulab oʻqiymiz.</small></span><span class="go">&#8594;</span></a>
+      </div>
+    </div>
+    <p class="tip">Открывайте в <b>Google Chrome</b> / Дар <b>Google Chrome</b> кушоед / <b>Google Chrome</b>da oching</p>
+  </div>
+  <div class="foot">Made by <b>Mr. Dilshod</b></div>
+</div>
+<script>(function(){try{var k="dE-lr",v=localStorage.getItem(k),r=v&&document.getElementById("lr-"+v);if(r)r.checked=true;document.querySelectorAll(".dE .tabs input").forEach(function(i){i.addEventListener("change",function(){localStorage.setItem(k,i.id.slice(3))})})}catch(e){}})();</script>
