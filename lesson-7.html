@@ -417,11 +417,21 @@ function blockWrite(b, id, scr) {
   go.type = "button"; add.type = "submit"; fin.type = "button"; inp.id = "write-" + id.replace(/\W/g, "-"); inp.setAttribute("autocomplete", "off"); inp.setAttribute("autocapitalize", "off"); inp.spellcheck = false; inp.setAttribute("aria-label", "Your answer"); inp.placeholder = b.placeholder || "Type an answer";
   row.append(inp, add); row.hidden = true; warn.hidden = true; fin.hidden = true; model.hidden = true; sentLine.hidden = true;
   var answers = (st.w[id] || []).slice(), iv = null, left = b.seconds;
+  /* what the examples look like: sentences? questions? (lists of single words stay free) */
+  var exs = String(b.model || "").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "").split(/\n|; /).map(function (x) { return x.trim(); }).filter(Boolean);
+  var wantSent = b.minWords > 1 || (exs.length > 0 && exs.every(function (x) { return /[A-Za-z0-9)'’"][.?!](\s|$)/.test(x) && x.split(/\s+/).length >= 3; }));
+  var wantQ = exs.length > 0 && exs.every(function (x) { return x.indexOf("?") > -1; });
   function drawList() { list.textContent = ""; answers.forEach(function (a) { list.appendChild(el("span", "chip", esc(a))); }); }
   function clock(txt) { go.innerHTML = "<span class='ic'>&#9201;&#65039;</span><span>" + txt + "</span><span class='tm'>" + fmt(left) + "</span>"; }
   function commit(quiet) {
     var v = inp.value.trim().replace(/\s+/g, " "); if (!v) return false;
     var bad = /[^a-zA-Z0-9 .,'’:?!\/()-]/.test(v) || !/[aeiouyAEIOUY]/.test(v) && !/\d/.test(v);
+    /* nonsense or too short? (a sentence task needs a real sentence, a question task a real question) */
+    var words = v.split(" ").filter(function (w) { return /[a-zA-Z0-9]/.test(w); });
+    if (!bad) bad = /([a-zA-Z])\1\1/.test(v) || words.some(function (w) { return /^[a-zA-Z]{4,}$/.test(w) && !/[aeiouyAEIOUY]/.test(w); });
+    if (bad) { if (!quiet) { warn.textContent = "Write it in English."; warn.hidden = false; miss(); } return false; }
+    if (wantSent && words.length < (b.minWords || 3)) { if (!quiet) { warn.textContent = "Write a full sentence (at least " + (b.minWords || 3) + " words), like the examples."; warn.hidden = false; miss(); } return false; }
+    if (wantQ && v.indexOf("?") < 0) { if (!quiet) { warn.textContent = "Write a question, with a question mark (?) at the end."; warn.hidden = false; miss(); } return false; }
     if (bad) { if (!quiet) { warn.textContent = "Write it in English."; warn.hidden = false; miss(); } return false; }
     if (answers.map(norm).indexOf(norm(v)) > -1) { if (!quiet) { warn.textContent = "You already have this one."; warn.hidden = false; } return false; }
     warn.hidden = true; answers.push(v); inp.value = ""; drawList(); st.w[id] = answers; save(); beep(880, 80); return true;
