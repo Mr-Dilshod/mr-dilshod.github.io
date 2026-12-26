@@ -2,7 +2,7 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
-<meta name="ver" content="2026-12-26w">
+<meta name="ver" content="2026-12-26x">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
@@ -113,6 +113,7 @@ footer button { background: none; border: 0; padding: 0; color: inherit; text-de
 @media (max-width: 480px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } nav { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .tile { transition: none; } }
 .steppic svg { display: block; width: 100%; max-width: 320px; height: auto; margin: 12px auto 4px; }
+.bword.closer{gap:2px}
 </style>
 <style id="blog-look">
 /* Ⓓ English blog look (sajqaliruizamin.blogspot.com/p/reading.html): lavender page, purple hero, white cards with a purple edge */
@@ -750,36 +751,52 @@ function clearOn() { document.querySelectorAll(".on").forEach((n) => n.classList
 /* ---------- letter sounds: Mr. Dilshod's own recordings (sounds/s.m4a …); the phone's voice can only say letter NAMES ---------- */
 const SOUND_URL = "https://mr-dilshod.github.io/sounds/";
 let clip = null, chain = [];
-function stopAll() { chain.forEach(clearTimeout); chain = []; if (clip) { clip.onended = clip.onerror = null; try { clip.pause(); } catch (e) {} } if ("speechSynthesis" in window) speechSynthesis.cancel(); if (player) { player.onended = player.onerror = null; try { player.pause(); } catch (e) {} } clearOn(); }
+function stopAll() { chain.forEach(clearTimeout); chain = []; if (typeof stopSrc === "function") stopSrc(); if (clip) { clip.onended = clip.onerror = null; try { clip.pause(); } catch (e) {} } if ("speechSynthesis" in window) speechSynthesis.cancel(); if (player) { player.onended = player.onerror = null; try { player.pause(); } catch (e) {} } clearOn(); }
+/* Web Audio: sounds are loaded once and start at once, so s-a-t really runs together */
+let actx = null, src = null; const bufs = {};
+function ac() { if (!actx) { const C = window.AudioContext || window.webkitAudioContext; if (C) try { actx = new C(); } catch (e) {} } if (actx && actx.state === "suspended") actx.resume(); return actx; }
+function loadBuf(url) {
+  if (bufs[url]) return bufs[url];
+  const c = ac(); if (!c) return Promise.reject();
+  const p = fetch(url).then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then((b) => new Promise((ok, no) => c.decodeAudioData(b, ok, no)));
+  bufs[url] = p; p.catch(() => { delete bufs[url]; }); return p;
+}
+function stopSrc() { if (src) { src.onended = null; try { src.stop(); } catch (e) {} src = null; } }
+/* plays url; done() when it ends; fail() if it can't play */
+function playUrl(url, rate, done, fail) {
+  stopSrc(); if (clip) { clip.onended = clip.onerror = null; try { clip.pause(); } catch (e) {} }
+  const c = ac(); const me = {}; src = me;
+  const viaTag = () => { if (src !== me) return; const a = new Audio(url); clip = a; a.preservesPitch = true; a.playbackRate = rate;
+    a.onended = () => { if (clip === a) done(); }; a.onerror = () => { if (clip === a) fail(); };
+    const p = a.play(); if (p && p.catch) p.catch((e) => { if (clip === a && (!e || e.name !== "AbortError")) fail(); }); };
+  if (!c) return viaTag();
+  loadBuf(url).then((buf) => {
+    if (src !== me) return;
+    const s = c.createBufferSource(); s.buffer = buf; s.playbackRate.value = rate; s.connect(c.destination);
+    s.onended = () => { if (src === s) { src = null; done(); } }; src = s; s.start();
+  }, viaTag);
+}
 function sound(l, node, done) {
-  if (clip) { clip.onended = clip.onerror = null; try { clip.pause(); } catch (e) {} }
   if ("speechSynthesis" in window) speechSynthesis.cancel();
-  const a = new Audio(SOUND_URL + l + ".m4a"); clip = a;
   if (node) node.classList.add("on");
   const end = () => { if (node) node.classList.remove("on"); if (done) done(); };
-  a.onended = end;
-  a.onerror = () => { $("snote").hidden = false; end(); };
-  const p = a.play(); if (p && p.catch) p.catch(() => { $("snote").hidden = false; end(); });
+  playUrl(SOUND_URL + l + ".m4a", 1, end, () => { $("snote").hidden = false; end(); });
 }
+"satpin".split("").forEach((l) => { try { loadBuf(SOUND_URL + l + ".m4a").catch(() => {}); } catch (e) {} });
 /* whole words and sentences: Mr. Dilshod's own recordings once he has made them (sounds/words/list.json), otherwise the voice */
 const WORD_URL = SOUND_URL + "words/"; const recs = {};
-fetch(WORD_URL + "list.json?v=" + Date.now(), { cache: "no-store" }).then((r) => r.ok ? r.json() : []).then((l) => { (l || []).forEach((k) => { recs[k] = 1; }); }).catch(() => {});
+fetch(WORD_URL + "list.json?v=" + Date.now(), { cache: "no-store" }).then((r) => r.ok ? r.json() : []).then((l) => { (l || []).forEach((k) => { recs[k] = 1; try { loadBuf(WORD_URL + k + ".m4a").catch(() => {}); } catch (e) {} }); }).catch(() => {});
 function slug(t) { return String(t).toLowerCase().replace(/[^a-z ]/g, "").trim().replace(/\s+/g, "-"); }
 const voiceSpeak = speak;
 speak = function (text, node, done) {
   const k = slug(text);
   if (!recs[k]) return voiceSpeak(text, node, done);
-  if (clip) { clip.onended = clip.onerror = null; try { clip.pause(); } catch (e) {} }
   if ("speechSynthesis" in window) speechSynthesis.cancel();
   if (player) { player.onended = player.onerror = null; try { player.pause(); } catch (e) {} }
   clearTimeout(startTimer); clearOn();
-  const a = new Audio(WORD_URL + k + ".m4a"); clip = a; a.preservesPitch = true; a.playbackRate = slow ? 0.85 : 1;
   if (node) node.classList.add("on");
   const end = () => { if (node) node.classList.remove("on"); if (done) done(); };
-  a.onended = end;
-  const fail = () => { if (clip !== a) return; delete recs[k]; if (node) node.classList.remove("on"); voiceSpeak(text, node, done); };
-  a.onerror = fail;
-  const p = a.play(); if (p && p.catch) p.catch((e) => { if (!e || e.name !== "AbortError") fail(); });
+  playUrl(WORD_URL + k + ".m4a", 1, end, () => { delete recs[k]; if (node) node.classList.remove("on"); voiceSpeak(text, node, done); });
 };
 function letterName(l, node) { stopAll(); speak(l.toUpperCase(), node); }
 function count(s) { const S = SHEETS[s]; return S.type === "steps" ? S.steps.length : S.type === "sounds" ? S.letters.length : S.type === "lines" ? S.lines.length : S.items.length; }
@@ -872,10 +889,13 @@ function blendCard(it, i, onDone) {
     if (v >= 97 && !word.classList.contains("glued")) { stopAll(); finish(); }
   });
   go.addEventListener("click", () => {
-    stopAll(); reset(); slide.value = 0; let k = 0, gap = slow ? 750 : 450;
+    /* sounds once slowly, once faster, then the whole word: s - a - t, s-a-t, sat */
+    stopAll(); reset(); slide.value = 0; let k = 0, pass = 0;
+    const gaps = slow ? [450, 120] : [250, 60];
     const step = () => {
-      if (k < boxes.length) { const b = boxes[k], l = it.w[k]; b.classList.add("on2"); slide.value = Math.round((k + 1) * 100 / (boxes.length + 0.6)); k++; sound(l, b, () => chain.push(setTimeout(step, gap))); }
-      else { slide.value = 100; chain.push(setTimeout(finish, 250)); }
+      if (k < boxes.length) { const b = boxes[k], l = it.w[k]; b.classList.add("on2"); if (pass === 0) slide.value = Math.round((k + 1) * 100 / (boxes.length + 0.6)); k++; sound(l, b, () => chain.push(setTimeout(step, k < boxes.length ? gaps[pass] : 450))); }
+      else if (pass === 0) { pass = 1; k = 0; boxes.forEach((b) => b.classList.remove("on2")); word.classList.add("closer"); step(); }
+      else { word.classList.remove("closer"); slide.value = 100; finish(); }
     };
     step();
   });
