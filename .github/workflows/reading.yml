@@ -1,0 +1,38 @@
+name: Post Learn to Read
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "*.html"
+      - "tools/post_reading.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: reading
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Post Learn to Read sheets to their Telegram topic
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_READ_THREAD_ID: ${{ secrets.TELEGRAM_READ_THREAD_ID }}
+        run: |
+          python tools/post_reading.py || failed=1
+          git add tools/reading_posted.json 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git config user.name "lesson-list-bot"
+            git config user.email "actions@users.noreply.github.com"
+            git commit -m "Learn to Read posted to Telegram"
+            git pull --rebase -q && git push
+          fi
+          exit ${failed:-0}
