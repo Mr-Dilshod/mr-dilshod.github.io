@@ -4,7 +4,7 @@ Run by .github/workflows/reading.yml on every push of a top-level page. The shee
 <title>: "N qadam: …" (Uzbek), "Шаг N: …" (Russian), "Қадами N: …" (Tajik). One post per step, in step
 order, with a button for each language that has that step. tools/reading_posted.json keeps the topic's id
 ("_thread"), and for each step the message id and a fingerprint of its sheets. A new step is posted; a step
-whose sheets changed is posted again as "🔄 Updated" and its old post is deleted (one post per step).
+whose sheets or post text changed has its post edited in place, so the topic stays in step order.
 
 The first run creates the topic itself (the bot needs the admin right "Manage topics"); or set the secret
 TELEGRAM_READ_THREAD_ID to the id of a topic made by hand. Uses TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID,
@@ -49,11 +49,12 @@ def fingerprint(step):
     return h.hexdigest()[:16]
 
 
-def message(n, step, updated):
-    lines = [("🔄 <b>Updated</b>\n" if updated else "🆕 ") + f"📖 <b>Learn to Read · Step {n}</b>", ""]
-    for code, _, flag, _ in LANGS:
+def message(n, step):
+    lines = [f"📖 <b>Learn to Read: Step {n}</b>", ""]
+    for code, pat, flag, _ in LANGS:
         if code in step:
-            lines.append(f"{flag} {html.escape(step[code][0], quote=False)}")
+            name = pat.match(step[code][0]).group(2)          # the title without "N qadam:" (the step is in the heading)
+            lines.append(f"{flag} {html.escape(name, quote=False)}")
     lines += ["", "🇺🇿 Varaqni <b>Google Chrome</b>da oching.", "🇷🇺 Откройте лист в <b>Google Chrome</b>.",
               "🇹🇯 Варақаро дар <b>Google Chrome</b> кушоед."]
     return "\n".join(lines)
@@ -87,27 +88,37 @@ def main():
     steps = sheets()
     for n in sorted(steps):
         step, fp, old = steps[n], fingerprint(steps[n]), posted.get(str(n))
-        if old and old.get("fp") == fp:
+        text = message(n, step)
+        txt = hashlib.sha256((text + json.dumps(buttons(step))).encode()).hexdigest()[:16]
+        if old and old.get("fp") == fp and old.get("txt") == txt:
             continue
         if not all(online(SITE + step[c][1]) for c, _, _, _ in LANGS if c in step):
             print(f"Step {n} is not online yet: not posted (it will be next time).")
             continue
+        if old and old.get("msg"):
+            # already in the topic: change that post in place, so the topic stays in step order (no new notification)
+            r = api(token, "editMessageText", {
+                "chat_id": chat, "message_id": old["msg"], "parse_mode": "HTML", "text": text,
+                "link_preview_options": {"is_disabled": True}, "reply_markup": buttons(step)})
+            if r.get("ok") or "not modified" in str(r.get("description", "")):
+                posted[str(n)] = {"msg": old["msg"], "fp": fp, "txt": txt}
+                save(posted)
+                print("Edited Step", n)
+                time.sleep(3)
+                continue
+            print(f"Post of Step {n} could not be edited ({r.get('description')}): posting it again")
         r = api(token, "sendMessage", {
-            "chat_id": chat, "message_thread_id": int(thread), "parse_mode": "HTML",
-            "text": message(n, step, bool(old)), "link_preview_options": {"is_disabled": True},
-            "reply_markup": buttons(step)})
+            "chat_id": chat, "message_thread_id": int(thread), "parse_mode": "HTML", "text": text,
+            "link_preview_options": {"is_disabled": True}, "reply_markup": buttons(step)})
         if not r.get("ok"):
             print("Telegram said:", r)
             sys.exit(1)
         if old and old.get("msg"):
-            d = api(token, "deleteMessage", {"chat_id": chat, "message_id": old["msg"]})
-            if not d.get("ok"):
-                print(f"Old post of Step {n} could not be deleted:", d.get("description"))
-        posted[str(n)] = {"msg": r["result"]["message_id"], "fp": fp}
+            api(token, "deleteMessage", {"chat_id": chat, "message_id": old["msg"]})
+        posted[str(n)] = {"msg": r["result"]["message_id"], "fp": fp, "txt": txt}
         save(posted)
-        print(("Re-posted" if old else "Posted"), "Step", n)
+        print("Posted Step", n)
         time.sleep(4)
-
 
 if __name__ == "__main__":
     main()
