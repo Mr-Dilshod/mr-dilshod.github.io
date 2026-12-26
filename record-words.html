@@ -58,21 +58,25 @@ button.rec{background:var(--rec)}button:disabled{opacity:.5;cursor:default}
       }).catch(function () { st.textContent = "The microphone is blocked. Allow it next to the address and try again."; });
     };
     pb.onclick = function () { if (got[x[0]]) new Audio(URL.createObjectURL(got[x[0]])).play(); };
-    rows.appendChild(r);
+    r.dataset.k = x[0]; rows.appendChild(r);
   });
+  fetch("sounds/words/list.json?" + Date.now()).then(function (q) { return q.json(); }).then(function (on) { on.forEach(function (k) { var r = rows.querySelector("[data-k='" + k + "']"); if (r) { r.classList.add("has"); var t = document.createElement("span"); t.className = "how"; t.textContent = "✓ online"; r.querySelector(".b").appendChild(t); } }); }).catch(function () {});
   function stamp() { var d = new Date(), p = function (n) { return String(n).padStart(2, "0"); }; return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + "-" + p(d.getMinutes()) + "-" + p(d.getSeconds()); }
   send.onclick = function () {
-    var todo = L.filter(function (x) { return got[x[0]]; });
-    send.disabled = true; st.textContent = "Sending…"; var left = todo.length, failed = 0;
-    todo.forEach(function (x) {
-      var b = got[x[0]], fr = new FileReader();
+    var todo = L.filter(function (x) { return got[x[0]]; }), done = 0, failed = [];
+    send.disabled = true;
+    /* one at a time: the Drive app drops files that arrive all at once */
+    (function next() {
+      if (!todo.length) { st.textContent = failed.length ? "These didn't go: " + failed.join(", ") + ". Check the internet and press Send again." : "✓ " + done + (done === 1 ? " recording is" : " recordings are") + " in your Drive (folder Lesson Sounds). Tell Claude they're ready."; send.disabled = false; return; }
+      var x = todo.shift(), b = got[x[0]], fr = new FileReader();
+      st.textContent = "Sending " + (done + failed.length + 1) + "…";
       fr.onload = function () {
         var mime = b.type || "audio/webm", ext = mime.indexOf("mp4") > -1 ? "m4a" : "webm";
         fetch(URL_, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ kind: "voice", id: Date.now().toString(36) + x[0], lesson: "Sounds", name: "Mr Dilshod", file: "Mr Dilshod - Word " + x[0] + " - " + stamp() + "." + ext, mime: mime, audio: String(fr.result).split(",")[1] }) })
-          .then(function () {}, function () { failed++; }).then(function () { if (--left === 0) { st.textContent = failed ? "Some recordings didn't go. Check the internet and press Send again." : "✓ " + todo.length + (todo.length === 1 ? " recording is" : " recordings are") + " in your Drive (folder Lesson Sounds). Tell Claude they're ready."; send.disabled = false; } });
+          .then(function () { done++; }, function () { failed.push(x[1]); }).then(function () { setTimeout(next, 600); });
       };
       fr.readAsDataURL(b);
-    });
+    })();
   };
 })();
 </script>
