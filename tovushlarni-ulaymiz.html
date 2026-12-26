@@ -2,7 +2,7 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
-<meta name="ver" content="2026-12-18a">
+<meta name="ver" content="2026-12-26w">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
@@ -761,6 +761,26 @@ function sound(l, node, done) {
   a.onerror = () => { $("snote").hidden = false; end(); };
   const p = a.play(); if (p && p.catch) p.catch(() => { $("snote").hidden = false; end(); });
 }
+/* whole words and sentences: Mr. Dilshod's own recordings once he has made them (sounds/words/list.json), otherwise the voice */
+const WORD_URL = SOUND_URL + "words/"; const recs = {};
+fetch(WORD_URL + "list.json?v=" + Date.now(), { cache: "no-store" }).then((r) => r.ok ? r.json() : []).then((l) => { (l || []).forEach((k) => { recs[k] = 1; }); }).catch(() => {});
+function slug(t) { return String(t).toLowerCase().replace(/[^a-z ]/g, "").trim().replace(/\s+/g, "-"); }
+const voiceSpeak = speak;
+speak = function (text, node, done) {
+  const k = slug(text);
+  if (!recs[k]) return voiceSpeak(text, node, done);
+  if (clip) { clip.onended = clip.onerror = null; try { clip.pause(); } catch (e) {} }
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  if (player) { player.onended = player.onerror = null; try { player.pause(); } catch (e) {} }
+  clearTimeout(startTimer); clearOn();
+  const a = new Audio(WORD_URL + k + ".m4a"); clip = a; a.preservesPitch = true; a.playbackRate = slow ? 0.85 : 1;
+  if (node) node.classList.add("on");
+  const end = () => { if (node) node.classList.remove("on"); if (done) done(); };
+  a.onended = end;
+  const fail = () => { if (clip !== a) return; delete recs[k]; if (node) node.classList.remove("on"); voiceSpeak(text, node, done); };
+  a.onerror = fail;
+  const p = a.play(); if (p && p.catch) p.catch((e) => { if (!e || e.name !== "AbortError") fail(); });
+};
 function letterName(l, node) { stopAll(); speak(l.toUpperCase(), node); }
 function count(s) { const S = SHEETS[s]; return S.type === "steps" ? S.steps.length : S.type === "sounds" ? S.letters.length : S.type === "lines" ? S.lines.length : S.items.length; }
 function key(i) { return current + ":" + i; }
