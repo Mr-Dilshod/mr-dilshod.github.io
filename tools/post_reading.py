@@ -18,10 +18,10 @@ from post_telegram import api, online  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 POSTED = os.path.join(ROOT, "tools", "reading_posted.json")
 SITE = "https://mr-dilshod.github.io/"
-LANGS = [  # (code, title pattern, flag, button)
-    ("uz", re.compile(r"^(\d+) qadam: (.+)$"), "🇺🇿", "🇺🇿 Oʻzbekcha"),
+LANGS = [  # (code, title pattern, flag, button), in Mr. Dilshod's order: Russian, Tajik, Uzbek
     ("ru", re.compile(r"^Шаг (\d+): (.+)$"), "🇷🇺", "🇷🇺 Русский"),
     ("tg", re.compile(r"^Қадами (\d+): (.+)$"), "🇹🇯", "🇹🇯 Тоҷикӣ"),
+    ("uz", re.compile(r"^(\d+) qadam: (.+)$"), "🇺🇿", "🇺🇿 Oʻzbekcha"),
 ]
 
 
@@ -55,8 +55,8 @@ def message(n, step):
         if code in step:
             name = pat.match(step[code][0]).group(2)          # the title without "N qadam:" (the step is in the heading)
             lines.append(f"{flag} {html.escape(name, quote=False)}")
-    lines += ["", "🇺🇿 Varaqni <b>Google Chrome</b>da oching.", "🇷🇺 Откройте лист в <b>Google Chrome</b>.",
-              "🇹🇯 Варақаро дар <b>Google Chrome</b> кушоед."]
+    lines += ["", "🇷🇺 Откройте лист в <b>Google Chrome</b>.", "🇹🇯 Варақаро дар <b>Google Chrome</b> кушоед.",
+              "🇺🇿 Varaqni <b>Google Chrome</b>da oching."]
     return "\n".join(lines)
 
 
