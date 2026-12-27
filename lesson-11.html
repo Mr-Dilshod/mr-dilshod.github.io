@@ -478,6 +478,51 @@ function fixShow(kind) {
   var w = el("div", "block"); w.id = "fixauto"; w.appendChild(fixBox(kind));
   app.insertBefore(w, app.children[1] || null); fixSync();
 }
+/* ---------- 💬 Help: Mr. Dilshod's rule, then a clue, then a similar example (never the answer), in the student's language.
+   The texts sit in the page's JSON script with id "help" as { "screen index": { r, c, e } or { t } }, each {uz, ru, tg}.
+   Using Help costs no star. At the end, one line goes to the Written work sheet: "💬 Help: Ex 1, Ex 4". ---------- */
+var HELP = null;
+function helpData() {
+  if (HELP) return HELP;
+  try { var n = document.getElementById("help"); HELP = n ? JSON.parse(n.textContent) : {}; } catch (e) { HELP = {}; }
+  return HELP;
+}
+function helpName(i) { var s = LESSON.screens[i] || {}; return String(s.eye || s.title || "Screen " + (i + 1)).split("·")[0].trim(); }
+function helpNote(i, step) {
+  st.help = st.help || {}; var k = String(i);
+  if ((st.help[k] || 0) < step) { st.help[k] = step; save(); }
+}
+function helpReport() {
+  var h = st.help || {}, ks = Object.keys(h).sort(function (a, b) { return a - b; });
+  if (!ks.length || st.helpSent || !collectUrl()) return;
+  var STEP = ["", "rule", "clue", "example"];
+  outbox.push({ data: { kind: "text", lesson: LESSON.number, name: st.name, lang: langName(), task: "💬 Help", answers: ks.map(function (k) { return helpName(+k) + (h[k] > 1 ? " (" + STEP[h[k]] + ")" : ""); }).join(", "), count: ks.length, time: stamp().replace(/ (\d\d)-(\d\d)-(\d\d)$/, " $1:$2:$3") },
+    ok: function () { st.helpSent = 1; save(); } }); flush();
+}
+function helpBox(i) {
+  var d = helpData()[String(i)]; if (!d) return null;
+  fixCss();
+  var wrap = el("div", "block"), open = el("button", "btn alt", "💬 Help"); open.type = "button";
+  open.style.cssText = "justify-self:start;padding:9px 16px;min-height:44px;font-size:16px";
+  wrap.appendChild(open);
+  open.onclick = function (e) {
+    e.stopPropagation(); open.hidden = true;
+    var box = el("div", "fix"), head = el("span", "k", "💬 Help"), row = el("div", "fx-row"), av = el("img", "fx-av"), inn = el("div", "fx-in"), msgs = el("div", "fx-in"), more = el("div", "btns");
+    av.src = AVATAR; av.alt = "Mr. Dilshod"; inn.append(msgs, more); row.append(av, inn); box.append(head, row);
+    var steps = d.t ? [["💡 How to do it", d.t]] : [[d.rl || "📘 Rule", d.r], ["🔎 Clue", d.c], ["✨ Example", d.e]].filter(function (x) { return x[1]; });
+    var NEXT = { "🔎 Clue": "🔎 Give me a clue", "✨ Example": "✨ Show me an example" }, k = 0;
+    function step() {
+      var s = steps[k++]; msgs.appendChild(el("div", "fx-b", "<span class='k'>" + s[0] + "</span>" + fixL(s[1]))); helpNote(i, k);
+      more.textContent = "";
+      if (k < steps.length) { var b = el("button", "btn alt", NEXT[steps[k][0]] || "More"); b.type = "button"; b.onclick = function (ev) { ev.stopPropagation(); step(); }; more.appendChild(b); }
+    }
+    var fl = el("button", "fixlink", "🛠️ Something not working?"); fl.type = "button";
+    fl.onclick = function (ev) { ev.stopPropagation(); fl.hidden = true; var fb = fixBox("menu", { close: function () { fb.remove(); fl.hidden = false; fixSync(); } }); box.appendChild(fb); };
+    var close = el("button", "btn alt", "✕ Close"); close.type = "button"; close.onclick = function (ev) { ev.stopPropagation(); box.remove(); open.hidden = false; fixSync(); };
+    box.append(fl, close); fl.style.justifySelf = "start"; wrap.appendChild(box); step();
+  };
+  return wrap;
+}
 function blockSay(b, id, scr) {
   /* The student records their voice. Next opens only after we really heard enough speech.
      Too short: keep trying. Silent twice, or no microphone: say it aloud for a set time, and recording can be tried again. */
@@ -1008,6 +1053,7 @@ function sendVoice(blob, where, line, done, info, fp) {
   fr.readAsDataURL(blob);
 }
 function sendResult() {
+  helpReport();
   if (!collectUrl() || st.sent) return;
   var sc = score(), line = function (x) { var l = document.getElementById("result-line"); if (l) l.textContent = x; };
   outbox.push({ data: { kind: "result", lesson: LESSON.number, name: st.name, lang: langName(), right: sc.right, total: sc.total, time: stamp().replace(/ (\d\d)-(\d\d)-(\d\d)$/, " $1:$2:$3") },
@@ -1220,6 +1266,7 @@ function show() {
   heardHook = function (id) { hear.forEach(function (h) { if (h.id === id && !st.r[h.key]) { st.r[h.key] = "heard"; save(); update(); } }); };
   var vb = null;
   if (s.voice && VOICES[vid(s.voice)]) { vb = voiceBtn(vid(s.voice), "Listen to Mr. Dilshod"); app.appendChild(vb); needVoice(vid(s.voice), i + ".v~", vb); }
+  var hb = helpBox(i); if (hb) app.appendChild(hb);
   var after = null;
   if (s.after && VOICES[vid(s.after)]) { after = voiceBtn(vid(s.after), "Mr. Dilshod explains"); after.hidden = true; }
   /* one step at a time: what comes after an unfinished task stays hidden, so there is only one thing to do */
@@ -1230,7 +1277,7 @@ function show() {
   });
   if (after) app.appendChild(after);
   if (s.end) app.appendChild(endScreen());
-  app.appendChild(fixLink()); fixSync();
+  if (!helpData()[String(i)]) app.appendChild(fixLink()); fixSync();
   function tasksDone() { return req.every(function (k) { return st.r[k]; }); }
   function unheard() { for (var k = 0; k < hear.length; k++) if (!st.r[hear[k].key] && !(hear[k].key === i + ".a~" && after && after.hidden)) return hear[k]; return null; }
   function complete() { return tasksDone() && !unheard(); }
