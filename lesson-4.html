@@ -1346,6 +1346,34 @@ function worksheetBox(box) {
     box.appendChild(a);
   }).catch(function () { wait.textContent = "📶 Connect to the internet, then open this lesson again to get the worksheet."; });
 }
+/* ---------- 💬 Help on the last screen: how to send the homework and open the worksheet ---------- */
+var END_HELP = {
+  hw: { en: ["Do the homework in your Workbook or notebook. The Workbook page is in the pictures above.", "Then open this lesson again: the same link in Telegram. It opens on this last screen.", "Tap <b>📷 Send photos of my homework</b> and take a photo of each page. More pages? Tap <b>📷 Add another page</b>.", "You see <b>✓ Pages sent</b>? Your homework has reached Mr. Dilshod."],
+    uz: ["Uy vazifasini Workbook yoki daftaringizda bajaring. Workbook sahifasi yuqoridagi rasmlarda.", "Keyin shu darsni yana oching: Telegramdagi oʻsha havola. Dars shu oxirgi ekranda ochiladi.", "<b>📷 Send photos of my homework</b> ni bosing va har bir sahifani suratga oling. Yana sahifa bormi? <b>📷 Add another page</b>.", "<b>✓ Pages sent</b> chiqdimi? Uy vazifangiz Mr. Dilshodga yetib bordi."],
+    ru: ["Сделайте домашку в Workbook или в тетради. Страница Workbook — на картинках выше.", "Потом откройте этот урок снова: та же ссылка в Telegram. Он откроется на этом последнем экране.", "Нажмите <b>📷 Send photos of my homework</b> и сфотографируйте каждую страницу. Ещё страница? <b>📷 Add another page</b>.", "Появилось <b>✓ Pages sent</b>? Домашка у Mr. Dilshod."],
+    tg: ["Вазифаи хонагиро дар Workbook ё дафтар иҷро кунед. Саҳифаи Workbook дар расмҳои боло аст.", "Пас ин дарсро боз кушоед: ҳамон пайванд дар Telegram. Дарс дар ҳамин экрани охир кушода мешавад.", "<b>📷 Send photos of my homework</b>-ро ламс кунед ва аз ҳар саҳифа акс гиред. Боз саҳифа ҳаст? <b>📷 Add another page</b>.", "<b>✓ Pages sent</b> пайдо шуд? Вазифаи хонагии шумо ба Mr. Dilshod расид."] },
+  ws: { en: ["After the homework photo, the blue <b>📝 Open the worksheet</b> button appears here.", "Tap it: the worksheet opens on the Bilimlink site.", "Do all the tasks to the end and finish it there.", "It says the worksheet isn't ready yet? Open this lesson again a bit later."],
+    uz: ["Uy vazifasi surati yuborilgach, shu yerda koʻk <b>📝 Open the worksheet</b> tugmasi chiqadi.", "Uni bosing: worksheet Bilimlink saytida ochiladi.", "Barcha topshiriqlarni oxirigacha bajaring va u yerda yakunlang.", "«Worksheet isn't ready yet» deb chiqdimi? Darsni birozdan keyin yana oching."],
+    ru: ["После фото домашки здесь появится синяя кнопка <b>📝 Open the worksheet</b>.", "Нажмите её: worksheet откроется на сайте Bilimlink.", "Выполните все задания до конца и завершите там.", "Пишет, что worksheet ещё не готов? Откройте урок чуть позже."],
+    tg: ["Пас аз акси вазифаи хонагӣ дар ин ҷо тугмаи кабуди <b>📝 Open the worksheet</b> пайдо мешавад.", "Онро ламс кунед: worksheet дар сайти Bilimlink кушода мешавад.", "Ҳамаи супоришҳоро то охир иҷро кунед ва дар он ҷо анҷом диҳед.", "Менависад, ки worksheet ҳанӯз тайёр нест? Дарсро каме дертар боз кушоед."] }
+};
+function endHelp() {
+  fixCss();
+  var wrap = el("div", "block"), open = el("button", "btn alt", "💬 Help"); open.type = "button";
+  open.style.cssText = "justify-self:start;padding:9px 16px;min-height:44px;font-size:16px"; wrap.appendChild(open);
+  open.onclick = function (e) {
+    e.stopPropagation(); open.hidden = true;
+    var box = el("div", "fix"), row = el("div", "fx-row"), av = el("img", "fx-av"), inn = el("div", "fx-in");
+    av.src = AVATAR; av.alt = "Mr. Dilshod"; row.append(av, inn); box.append(el("span", "k", "💬 Help"), row);
+    function part(label, list) { inn.appendChild(el("div", "fx-b", "<span class='k'>" + label + "</span><ol>" + fixL(list).map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>")); }
+    part("📷 Homework", END_HELP.hw); part("📝 Worksheet", END_HELP.ws);
+    var fl = el("button", "fixlink", "🛠️ Problem"); fl.type = "button"; fl.style.justifySelf = "start";
+    fl.onclick = function (ev) { ev.stopPropagation(); fl.hidden = true; var fb = fixBox("menu", { close: function () { fb.remove(); fl.hidden = false; fixSync(); } }); box.appendChild(fb); };
+    var close = el("button", "btn alt", "✕ Close"); close.type = "button"; close.onclick = function (ev) { ev.stopPropagation(); box.remove(); open.hidden = false; fixSync(); };
+    box.append(fl, close); wrap.appendChild(box);
+  };
+  return wrap;
+}
 function endScreen() {
   var E = LESSON.end, sc = score(), box = el("div", "block"), d = new Date();
   var MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"], h12 = d.getHours() % 12 || 12;
@@ -1374,7 +1402,8 @@ function endScreen() {
   /* a Workbook listening track for the homework: a plain player, so the only blue button stays the photo one */
   (E.audio || []).forEach(function (t) { if (!VOICES[t.slot]) return; hw.appendChild(el("p", "soft", esc(t.label))); var au = el("audio", "hwaudio"); au.controls = true; au.preload = "none"; au.src = soundUrl(VOICES[t.slot]); hw.appendChild(au); });
   hw.appendChild(el("p", "", E.extra));
-  box.appendChild(el("p", "prep", "Homework done? Open this lesson again and send a photo."));
+  box.appendChild(endHelp());
+  if (!st.r.hw) box.appendChild(el("p", "prep", "Homework done? Open this lesson again and send a photo."));
   var ws = el("div", "ws");
   box.appendChild(blockPhoto({ task: "Homework", button: "📷 Send photos of my homework", optional: true, pages: true }, "hw", { update: function () { worksheetBox(ws); } }));
   box.appendChild(ws); worksheetBox(ws);
