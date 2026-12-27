@@ -83,7 +83,7 @@ function hearing(media, getKey, onHeard) {
 var player = new Audio(); var curBtn = null, curVoice = null, voiceHeard = {}, voiceFail = {};
 hearing(player, function () { return curVoice; }, function (k) { voiceHeard[k] = true; if (heardHook) heardHook(k); });
 var heardHook = null;
-player.addEventListener("error", function () { var k = curVoice; if (k && !voiceFail[k]) { voiceFail[k] = setTimeout(function () { voiceHeard[k] = true; if (heardHook) heardHook(k); }, 8000); } });
+player.addEventListener("error", function () { var k = curVoice; if (k && !fromApp()) fixShow("net"); if (k && !voiceFail[k]) { voiceFail[k] = setTimeout(function () { voiceHeard[k] = true; if (heardHook) heardHook(k); }, 8000); } });
 function stopVoice() { try { player.pause(); } catch (e) {} if (curBtn) paint(curBtn, false); curBtn = null; }
 function paint(b, on) { b.querySelector(".pl").innerHTML = on ? "&#10074;&#10074;" : "&#9654;"; b.classList.toggle("playing", on); }
 player.addEventListener("timeupdate", function () { if (curBtn && player.duration) curBtn.querySelector(".tr i").style.width = (player.currentTime / player.duration * 100) + "%"; });
@@ -299,10 +299,193 @@ function reveal(node) {
   }, 60);
 }
 function fmt(n) { return Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0"); }
+/* ---------- problem help: opens by itself where a problem is noticed (Telegram, microphone, silence, sound not loading);
+   "Something not working?" at the bottom of every screen opens the menu. Texts in the student's language. ---------- */
+var FIX_T = {
+  menu: { en: "What isn't working? Choose:", uz: "Nima ishlamayapti? Tanlang:", ru: "Что не работает? Выберите:", tg: "Чӣ кор намекунад? Интихоб кунед:" },
+  oMic: { en: "🎙️ The microphone doesn't work", uz: "🎙️ Mikrofon ishlamayapti", ru: "🎙️ Не работает микрофон", tg: "🎙️ Микрофон кор намекунад" },
+  oSound: { en: "🔊 I can't hear anything", uz: "🔊 Ovoz eshitilmayapti", ru: "🔊 Нет звука", tg: "🔊 Овоз шунида намешавад" },
+  oChrome: { en: "🌐 Open the lesson in Chrome", uz: "🌐 Darsni Chrome brauzerida ochish", ru: "🌐 Открыть урок в Chrome", tg: "🌐 Дарсро дар Chrome кушодан" },
+  oSafari: { en: "🌐 Open the lesson in Safari", uz: "🌐 Darsni Safari brauzerida ochish", ru: "🌐 Открыть урок в Safari", tg: "🌐 Дарсро дар Safari кушодан" },
+  oWrite: { en: "✉️ Write to Mr. Dilshod", uz: "✉️ Mr. Dilshodga yozish", ru: "✉️ Написать Mr. Dilshod", tg: "✉️ Ба Mr. Dilshod навиштан" },
+  inapp: { en: "You opened the lesson <b>inside Telegram</b>. The microphone often doesn't work here. The button below opens the lesson in <b>Chrome</b>. Type your name there again.",
+    uz: "Siz darsni <b>Telegram ichida</b> ochgansiz. Bu yerda mikrofon koʻpincha ishlamaydi. Pastdagi tugma darsni <b>Chrome</b> brauzerida ochadi. U yerda ismingizni yana yozing.",
+    ru: "Вы открыли урок <b>внутри Telegram</b>. Здесь микрофон часто не работает. Кнопка ниже откроет урок в <b>Chrome</b>. Там снова введите своё имя.",
+    tg: "Шумо дарсро <b>дар дохили Telegram</b> кушодед. Дар ин ҷо микрофон аксар вақт кор намекунад. Тугмаи поён дарсро дар <b>Chrome</b> мекушояд. Дар он ҷо номатонро боз нависед." },
+  inappNo: { en: "If the button doesn't work: tap <b>⋮</b> at the top, then <i>Open in Chrome</i>.", uz: "Tugma ishlamasa: yuqoridagi <b>⋮</b> belgisini, keyin <i>Open in Chrome</i> ni bosing.", ru: "Если кнопка не сработала: нажмите <b>⋮</b> вверху, затем <i>Open in Chrome</i>.", tg: "Агар тугма кор накунад: <b>⋮</b>-ро дар боло ламс кунед, пас <i>Open in Chrome</i>-ро." },
+  inappIos: { en: "You opened the lesson <b>inside Telegram</b>. The microphone often doesn't work here. Open it in <b>Safari</b>:",
+    uz: "Siz darsni <b>Telegram ichida</b> ochgansiz. Bu yerda mikrofon koʻpincha ishlamaydi. Darsni <b>Safari</b> brauzerida oching:",
+    ru: "Вы открыли урок <b>внутри Telegram</b>. Здесь микрофон часто не работает. Откройте урок в <b>Safari</b>:",
+    tg: "Шумо дарсро <b>дар дохили Telegram</b> кушодед. Дар ин ҷо микрофон аксар вақт кор намекунад. Дарсро дар <b>Safari</b> кушоед:" },
+  iosSteps: { en: ["Tap <b>⋯</b> or the compass 🧭 (at the top or bottom).", "Choose <b>Open in Safari</b>.", "Type your name there again."],
+    uz: ["<b>⋯</b> yoki kompas 🧭 belgisini bosing (yuqorida yoki pastda).", "<b>Open in Safari</b> ni tanlang.", "U yerda ismingizni yana yozing."],
+    ru: ["Нажмите <b>⋯</b> или компас 🧭 (вверху или внизу).", "Выберите <b>Open in Safari</b>.", "Там снова введите своё имя."],
+    tg: ["<b>⋯</b> ё қутбнамо 🧭-ро ламс кунед (дар боло ё поён).", "<b>Open in Safari</b>-ро интихоб кунед.", "Дар он ҷо номатонро боз нависед."] },
+  copied: { en: "✓ Copied. Paste it in the browser's address bar.", uz: "✓ Nusxa olindi. Uni brauzerning manzil satriga qoʻying.", ru: "✓ Скопировано. Вставьте в адресную строку браузера.", tg: "✓ Нусха гирифта шуд. Онро ба сатри суроғаи браузер гузоред." },
+  already: { en: "✓ You are already in the browser. Here the microphone can work.", uz: "✓ Siz allaqachon brauzerdasiz. Bu yerda mikrofon ishlay oladi.", ru: "✓ Вы уже в браузере. Здесь микрофон может работать.", tg: "✓ Шумо аллакай дар браузер ҳастед. Дар ин ҷо микрофон кор карда метавонад." },
+  micIntro: { en: "Let's test your microphone.", uz: "Mikrofonni tekshirib koʻramiz.", ru: "Давайте проверим микрофон.", tg: "Биёед микрофонро санҷем." },
+  silentIntro: { en: "I couldn't hear you. Let's test your microphone.", uz: "Ovozingiz eshitilmadi. Keling, mikrofonni tekshiramiz.", ru: "Вас не слышно. Давайте проверим микрофон.", tg: "Овозатон шунида нашуд. Биёед микрофонро санҷем." },
+  asking: { en: "If the phone asks, press <b>Allow</b>.", uz: "Telefon soʻrasa, <b>Allow</b> ni tanlang.", ru: "Если телефон спросит, выберите <b>Allow</b> (Разрешить).", tg: "Агар телефон пурсад, <b>Allow</b>-ро интихоб кунед." },
+  speak: { en: "🎙️ Speak now: say your name and count to five.", uz: "🎙️ Gapiring: ismingizni ayting va beshgacha sanang.", ru: "🎙️ Говорите: назовите имя и посчитайте до пяти.", tg: "🎙️ Гап занед: номатонро гӯед ва то панҷ шумор кунед." },
+  ok: { en: "✅ <b>Your microphone works!</b> Listen to yourself.", uz: "✅ <b>Mikrofoningiz ishlayapti!</b> Oʻzingizni eshiting.", ru: "✅ <b>Микрофон работает!</b> Послушайте себя.", tg: "✅ <b>Микрофони шумо кор мекунад!</b> Худатонро гӯш кунед." },
+  quiet: { en: "Nothing was heard. Check that your finger or the phone case isn't covering the microphone, speak louder and test again.", uz: "Hech narsa eshitilmadi. Mikrofonni barmogʻingiz yoki gʻilof yopmaganini tekshiring, balandroq gapiring va yana sinang.", ru: "Ничего не слышно. Проверьте, не закрыт ли микрофон пальцем или чехлом, говорите громче и проверьте снова.", tg: "Ҳеҷ чиз шунида нашуд. Санҷед, ки микрофонро ангушт ё ғилоф напӯшонидааст, баландтар гап занед ва боз санҷед." },
+  off: { en: "❌ The microphone is <b>blocked</b>. Turn it on like this:", uz: "❌ Mikrofon <b>bloklangan</b>. Uni shunday yoqing:", ru: "❌ Микрофон <b>заблокирован</b>. Включите его так:", tg: "❌ Микрофон <b>баста</b> аст. Онро чунин фаъол кунед:" },
+  offAndroid: { en: ["Tap <b>🔒</b> or <b>⚙</b> next to the address.", "<b>Permissions</b> → <b>Microphone</b> → <b>Allow</b>.", "Reload the page (button below)."],
+    uz: ["Manzil yonidagi <b>🔒</b> yoki <b>⚙</b> belgisini bosing.", "<b>Permissions</b> → <b>Microphone</b> → <b>Allow</b>.", "Sahifani yangilang (pastdagi tugma)."],
+    ru: ["Нажмите <b>🔒</b> или <b>⚙</b> рядом с адресом.", "<b>Permissions</b> → <b>Microphone</b> → <b>Allow</b>.", "Обновите страницу (кнопка ниже)."],
+    tg: ["Нишонаи <b>🔒</b> ё <b>⚙</b>-ро дар паҳлӯи суроға ламс кунед.", "<b>Permissions</b> → <b>Microphone</b> → <b>Allow</b>.", "Саҳифаро нав кунед (тугмаи поён)."] },
+  offIos: { en: ["Tap <b>aA</b> in the address bar.", "<b>Website Settings</b> → <b>Microphone</b> → <b>Allow</b>.", "Reload the page (button below)."],
+    uz: ["Manzil satridagi <b>aA</b> belgisini bosing.", "<b>Website Settings</b> → <b>Microphone</b> → <b>Allow</b>.", "Sahifani yangilang (pastdagi tugma)."],
+    ru: ["Нажмите <b>aA</b> в адресной строке.", "<b>Website Settings</b> → <b>Microphone</b> → <b>Allow</b>.", "Обновите страницу (кнопка ниже)."],
+    tg: ["<b>aA</b>-ро дар сатри суроға ламс кунед.", "<b>Website Settings</b> → <b>Microphone</b> → <b>Allow</b>.", "Саҳифаро нав кунед (тугмаи поён)."] },
+  offPc: { en: ["Click the icon next to the address → <b>Microphone</b> → <b>Allow</b>.", "In Windows: <b>Settings → Privacy & security → Microphone</b> must be on.", "Reload the page (button below)."],
+    uz: ["Manzil yonidagi belgini bosing → <b>Microphone</b> → <b>Allow</b>.", "Windowsda: <b>Settings → Privacy & security → Microphone</b> yoqilgan boʻlsin.", "Sahifani yangilang (pastdagi tugma)."],
+    ru: ["Нажмите значок рядом с адресом → <b>Microphone</b> → <b>Allow</b>.", "В Windows: <b>Settings → Privacy & security → Microphone</b> должен быть включён.", "Обновите страницу (кнопка ниже)."],
+    tg: ["Нишонаи паҳлӯи суроғаро ламс кунед → <b>Microphone</b> → <b>Allow</b>.", "Дар Windows: <b>Settings → Privacy & security → Microphone</b> фаъол бошад.", "Саҳифаро нав кунед (тугмаи поён)."] },
+  busy: { en: "❌ Another app is using the microphone (Zoom, a Telegram call…). Close it and test again. If that doesn't help, restart the phone.", uz: "❌ Mikrofonni boshqa ilova band qilgan (Zoom, Telegram qoʻngʻirogʻi…). Uni yoping va yana sinang. Yordam bermasa, telefonni oʻchirib yoqing.", ru: "❌ Микрофон занят другим приложением (Zoom, звонок в Telegram…). Закройте его и проверьте снова. Не помогло — перезагрузите телефон.", tg: "❌ Микрофонро барномаи дигар банд кардааст (Zoom, занги Telegram…). Онро пӯшед ва боз санҷед. Агар ёрӣ надиҳад, телефонро хомӯш карда, боз фурӯзон кунед." },
+  nomic: { en: "❌ No microphone was found on this device. Plug in headphones with a microphone, or open the lesson on your phone.", uz: "❌ Bu qurilmada mikrofon topilmadi. Mikrofonli quloqchin ulang yoki darsni telefonda oching.", ru: "❌ На этом устройстве нет микрофона. Подключите наушники с микрофоном или откройте урок на телефоне.", tg: "❌ Дар ин дастгоҳ микрофон ёфт нашуд. Гӯшмонаки микрофондор пайваст кунед ё дарсро дар телефон кушоед." },
+  nobrowser: { en: "❌ This browser can't use the microphone. Open the lesson in Chrome (Safari on an iPhone) and update it.", uz: "❌ Bu brauzer mikrofonni ishlata olmaydi. Darsni Chrome brauzerida (iPhoneʼda Safari brauzerida) oching va brauzerni yangilang.", ru: "❌ Этот браузер не может использовать микрофон. Откройте урок в Chrome (на iPhone в Safari) и обновите его.", tg: "❌ Ин браузер микрофонро истифода бурда наметавонад. Дарсро дар Chrome (дар iPhone дар Safari) кушоед ва онро нав кунед." },
+  sound: { en: ["Press the <b>volume button</b> on the side of the phone up a few times.", "The phone must not be on <b>silent</b> (🔕).", "If headphones are plugged in, check them."],
+    uz: ["Telefon yonidagi <b>ovoz tugmasini</b> bir necha marta yuqoriga bosing.", "Telefon <b>jim rejimda</b> (🔕) boʻlmasin.", "Quloqchin ulangan boʻlsa, uni tekshiring."],
+    ru: ["Несколько раз нажмите вверх <b>кнопку громкости</b> сбоку телефона.", "Телефон не должен быть в <b>беззвучном режиме</b> (🔕).", "Если подключены наушники, проверьте их."],
+    tg: ["<b>Тугмаи овоз</b>-ро дар паҳлӯи телефон чанд бор ба боло зер кунед.", "Телефон дар <b>ҳолати бесадо</b> (🔕) набошад.", "Агар гӯшмонак пайваст бошад, онро санҷед."] },
+  soundQ: { en: "Check your phone's sound:", uz: "Telefoningiz ovozini tekshiring:", ru: "Проверьте звук телефона:", tg: "Овози телефонатонро санҷед:" },
+  net: { en: "The sound didn't load. Check your internet (Wi‑Fi or mobile data), then reload the page. Your answers stay saved.", uz: "Ovoz yuklanmadi. Internetni tekshiring (Wi‑Fi yoki mobil internet), keyin sahifani yangilang. Javoblaringiz saqlanib qoladi.", ru: "Звук не загрузился. Проверьте интернет (Wi‑Fi или мобильный), потом обновите страницу. Ваши ответы сохранятся.", tg: "Овоз бор нашуд. Интернетро санҷед (Wi‑Fi ё интернети мобилӣ), пас саҳифаро нав кунед. Ҷавобҳоятон нигоҳ дошта мешаванд." },
+  write: { en: "Write the problem in a few words (any language). Mr. Dilshod will see it.", uz: "Muammoni qisqacha yozing (istalgan tilda). Mr. Dilshod uni koʻradi.", ru: "Коротко опишите проблему (на любом языке). Mr. Dilshod её увидит.", tg: "Мушкилро кӯтоҳ нависед (бо ҳар забон). Mr. Dilshod онро мебинад." },
+  sent: { en: "✓ Sent to Mr. Dilshod.", uz: "✓ Mr. Dilshodga yuborildi.", ru: "✓ Отправлено Mr. Dilshod.", tg: "✓ Ба Mr. Dilshod фиристода шуд." },
+  noNet: { en: "No internet. It will be sent when you are back online.", uz: "Internet yoʻq. Internet paydo boʻlganda yuboriladi.", ru: "Нет интернета. Отправится, когда появится интернет.", tg: "Интернет нест. Вақте интернет пайдо шавад, фиристода мешавад." }
+};
+function fixL(x) { return x ? x[st.lang] || x.en : ""; }
+function fixCss() {
+  if (document.getElementById("fixcss")) return;
+  var s = document.createElement("style"); s.id = "fixcss";
+  s.textContent = ".fix{display:grid;gap:10px;background:var(--card);border:1.5px solid var(--goldtx);border-radius:16px;padding:12px 14px;min-width:0;max-width:100%}" +
+    ".fix .fx-row{display:flex;gap:10px;align-items:flex-start;min-width:0}.fix .fx-av{width:44px;height:44px;border-radius:50%;flex:none;box-shadow:0 0 0 2px var(--gold2)}" +
+    ".fix .fx-in{display:grid;gap:10px;min-width:0;flex:1}.fix .fx-b{background:rgba(118,44,133,.08);border-radius:12px;padding:8px 12px;font-size:16px;line-height:1.45;overflow-wrap:break-word}" +
+    ".fix ol{margin:6px 0 0;padding-left:22px;display:grid;gap:4px}.fix .k{display:block;margin-bottom:2px}.fix .opt{font-size:16px;padding:10px 12px;min-height:46px}" +
+    ".fix .btn{font-size:16px;min-height:46px;padding:10px 14px}.fix .btn.alt{justify-self:start}.fix textarea{width:100%;min-height:90px;background:var(--input);color:var(--text);border:1.5px solid rgba(var(--ink),.22);border-radius:10px;padding:10px;font:inherit;font-size:16px}" +
+    ".fix .lv{width:100%;height:12px;border-radius:10px;background:rgba(var(--ink),.12);overflow:hidden}.fix .lv i{display:block;height:100%;width:0;background:var(--ok)}" +
+    ".fixlink{justify-self:center;background:none;border:0;color:var(--soft);font-weight:600;font-size:15px;text-decoration:underline;padding:10px;min-height:44px}" +
+    "@media (max-width:340px){.fix .fx-av{display:none}.fix{padding:10px}}" +
+    "body.fixon #root .btn:not(.fixgo):not(.alt):not([disabled]),body.fixon #next:not(.locked){background:rgba(var(--ink),.07);color:var(--text)}";
+  document.head.appendChild(s);
+}
+function fixSync() { document.body.classList.toggle("fixon", !!document.querySelector(".fix .fixgo")); }
+function fixPlat() { var u = navigator.userAgent; return isIOS() ? "ios" : /Android/.test(u) ? "android" : "pc"; }
+function fixInfo() {
+  var u = navigator.userAgent, os = isIOS() ? "iPhone" : /Android/.test(u) ? "Android" : /Windows/.test(u) ? "Windows" : /Mac/.test(u) ? "Mac" : "other";
+  var br = inAppBrowser() ? (/Telegram/.test(u) ? "inside Telegram" : "inside an app") : /Edg\//.test(u) ? "Edge" : /CriOS|Chrome\//.test(u) ? "Chrome" : /Safari\//.test(u) ? "Safari" : "other browser";
+  var m = micMissing() ? "no microphone access" : micLive() ? "microphone on" : micDenied ? "microphone " + micErr : "microphone not asked";
+  return os + ", " + br + ", " + m + (st.i >= 0 ? ", screen " + (st.i + 1) : ", start screen");
+}
+/* one help box: kind = menu | mic | silent | sound | browser | inapp | net | write */
+function fixBox(kind, o) {
+  fixCss(); o = o || {};
+  var box = el("div", "fix"), row = el("div", "fx-row"), av = el("img", "fx-av"), inn = el("div", "fx-in");
+  av.src = AVATAR; av.alt = "Mr. Dilshod"; row.append(av, inn); box.appendChild(row);
+  function bub(label, html) { return el("div", "fx-b", (label ? "<span class='k'>" + label + "</span>" : "") + html); }
+  function steps(list) { return "<ol>" + list.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>"; }
+  function btn(t, main, f) { var b = el("button", "btn" + (main ? " fixgo" : " alt"), t); b.type = "button"; b.onclick = function (e) { e.stopPropagation(); f(); }; return b; }
+  var first = kind;
+  function back() { return o.noBack ? null : btn(first === "menu" ? "← Back" : "🛠️ Something else?", false, function () { go("menu"); }); }
+  function put() { inn.textContent = ""; Array.prototype.forEach.call(arguments, function (x) { if (x) inn.appendChild(x); }); fixSync(); }
+  function go(k) { kind = k; draw(); }
+  function reload() { return btn("🔄 Reload the page", true, function () { location.reload(); }); }
+  function micSteps(err) {
+    if (err === "busy") return bub("🎙️ Microphone", fixL(FIX_T.busy));
+    if (err === "nomic") return bub("🎙️ Microphone", fixL(FIX_T.nomic));
+    return bub("🎙️ Microphone", fixL(FIX_T.off) + steps(fixL(FIX_T[fixPlat() === "ios" ? "offIos" : fixPlat() === "android" ? "offAndroid" : "offPc"])));
+  }
+  function micTest(intro) {
+    if (fromApp()) { go("menu"); return; }
+    if (inAppBrowser() && !micLive()) { go("inapp"); return; }
+    if (micMissing()) { put(bub("🎙️ Microphone", fixL(FIX_T.nobrowser)), back()); return; }
+    put(bub("🎙️ Microphone test", fixL(FIX_T[intro || "micIntro"])), btn("🎙️ Test my microphone", true, run), back());
+    if (o.err && o.err !== "ok") put(micSteps(o.err), btn("🎙️ Test again", true, run), o.err === "off" ? reload() : null, back());
+    function run() {
+      stopVoice(); put(bub("🎙️ Microphone test", fixL(FIX_T.asking)));
+      getMic().then(function (ms) {
+        micDenied = false; o.err = "ok";
+        var lv = el("div", "lv", "<i></i>"), chunks = [], heard = 0, ac = null, an = null, buf = null, mr = null, t = 0;
+        put(bub("🎙️ Microphone test", fixL(FIX_T.speak)), lv);
+        try { ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.resume) ac.resume(); an = ac.createAnalyser(); an.fftSize = 1024; ac.createMediaStreamSource(ms).connect(an); buf = new Uint8Array(an.fftSize); } catch (e) { an = null; }
+        try { mr = new MediaRecorder(ms); mr.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); }; mr.start(); } catch (e) { mr = null; }
+        var iv = setInterval(function () {
+          t += 100;
+          if (an) { an.getByteTimeDomainData(buf); var s = 0; for (var i = 0; i < buf.length; i++) { var v = (buf[i] - 128) / 128; s += v * v; } var rms = Math.sqrt(s / buf.length); lv.firstChild.style.width = Math.min(100, rms * 500) + "%"; if (rms > .008) heard += 100; } else heard += 100;
+          if (t >= 4000) { clearInterval(iv); if (mr && mr.state !== "inactive") { mr.onstop = done; mr.stop(); } else done(); }
+        }, 100);
+        function done() {
+          try { if (ac) ac.close(); } catch (e) {}
+          if (heard < 500) { put(bub("🎙️ Microphone test", fixL(FIX_T.quiet)), btn("🎙️ Test again", true, run), back()); return; }
+          var sb = null;
+          if (chunks.length) { sb = soundBox(URL.createObjectURL(new Blob(chunks, { type: (mr.mimeType || "").split(";")[0] })), { label: "Listen to my test", alt: true }); }
+          put(bub("🎙️ Microphone test", fixL(FIX_T.ok)), sb, back());
+          if (micWatch) setTimeout(micWatch, 6000);
+          if (o.onOk) o.onOk();
+        }
+      }, function () { o.err = micErr; put(micSteps(micErr), btn("🎙️ Test again", true, run), micErr === "off" ? reload() : null, back()); });
+    }
+  }
+  function draw() {
+    if (kind === "menu") {
+      var opts = el("div", "opts");
+      [["mic", FIX_T.oMic], ["sound", FIX_T.oSound], ["browser", isIOS() ? FIX_T.oSafari : FIX_T.oChrome], ["write", FIX_T.oWrite]].forEach(function (x) {
+        var b = el("button", "opt", fixL(x[1])); b.type = "button"; b.onclick = function (e) { e.stopPropagation(); go(x[0]); }; opts.appendChild(b);
+      });
+      put(bub("🛠️ Something not working?", fixL(FIX_T.menu)), opts, o.close ? btn("✕ Close", false, o.close) : null);
+    } else if (kind === "mic" || kind === "silent") micTest(kind === "silent" ? "silentIntro" : "");
+    else if (kind === "sound") {
+      put(bub("🔊 No sound?", fixL(FIX_T.soundQ) + steps(fixL(FIX_T.sound))), btn("🔊 Play a test sound", true, function () { stopVoice(); [523, 659, 784, 1047].forEach(function (f, k) { beep(f, 260, k * .3); }); }), back());
+    } else if (kind === "browser" || kind === "inapp") {
+      if (!inAppBrowser() || fromApp()) { put(bub("🌐 Browser", fixL(FIX_T.already)), back()); return; }
+      var link = location.href.split("#")[0], cp = btn("📋 Copy the link", false, function () {
+        try { navigator.clipboard.writeText(link).then(function () { cp.textContent = fixL(FIX_T.copied); }, function () { prompt("", link); }); } catch (e) { prompt("", link); }
+      });
+      if (isIOS()) put(bub("🌐 Telegram", fixL(FIX_T.inappIos) + steps(fixL(FIX_T.iosSteps))), cp, back());
+      else {
+        var open = btn("Open in Chrome", true, function () { location.href = "intent://" + location.host + location.pathname + location.search + "#Intent;scheme=https;package=com.android.chrome;end"; });
+        put(bub("🌐 Telegram", fixL(FIX_T.inapp)), open, el("p", "soft", fixL(FIX_T.inappNo)), cp, back());
+      }
+    } else if (kind === "net") {
+      put(bub("📶 Internet", fixL(FIX_T.net)), reload(), back());
+    } else if (kind === "write") {
+      var ta = el("textarea"); ta.setAttribute("aria-label", "Your message"); ta.maxLength = 500;
+      var line = el("p", "sent"); line.hidden = true;
+      var send = btn("✉️ Send", true, function () {
+        var v = ta.value.trim(); if (!v) { ta.focus(); return; }
+        var nm = st.name || (document.getElementById("student-name") || {}).value || "(no name)";
+        send.disabled = true; line.hidden = false; line.textContent = "…";
+        if (!collectUrl()) { line.textContent = fixL(FIX_T.sent); return; }
+        outbox.push({ data: { kind: "text", lesson: LESSON.number, name: nm, lang: st.lang ? langName() : "", task: "🛠️ Problem", answers: v + " (" + fixInfo() + ")", count: 0, time: stamp().replace(/ (\d\d)-(\d\d)-(\d\d)$/, " $1:$2:$3") },
+          ok: function () { line.textContent = fixL(FIX_T.sent); }, fail: function () { line.textContent = fixL(FIX_T.noNet); } }); flush();
+      });
+      put(bub("✉️ Mr. Dilshod", fixL(FIX_T.write)), ta, send, line, back());
+    }
+  }
+  draw(); return box;
+}
+/* the grey line at the bottom of a screen */
+function fixLink() {
+  fixCss();
+  var wrap = el("div", "block"), b = el("button", "fixlink", "🛠️ Something not working?"); b.type = "button"; wrap.appendChild(b);
+  b.onclick = function (e) { e.stopPropagation(); b.hidden = true; var box = fixBox("menu", { close: function () { box.remove(); b.hidden = false; fixSync(); } }); wrap.appendChild(box); box.scrollIntoView({ behavior: "smooth", block: "nearest" }); };
+  return wrap;
+}
+/* a problem noticed on a screen: its help appears under the title, once */
+function fixShow(kind) {
+  var app = document.getElementById("app"); if (!app || !app.firstChild || document.getElementById("fixauto")) return;
+  var w = el("div", "block"); w.id = "fixauto"; w.appendChild(fixBox(kind));
+  app.insertBefore(w, app.children[1] || null); fixSync();
+}
 function blockSay(b, id, scr) {
   /* The student records their voice. Next opens only after we really heard enough speech.
      Too short: keep trying. Silent twice, or no microphone: say it aloud for a set time, and recording can be tried again. */
   var sentLine = el("p", "sent"); sentLine.hidden = true;
+  /* help for a microphone problem appears right here */
+  var fx = el("div", "block"); fx.hidden = true;
+  function fxPut(k, o) { fx.textContent = ""; fx.appendChild(fixBox(k, o)); fx.hidden = false; fixSync(); }
+  function fxOff() { if (fx.hidden) return; fx.textContent = ""; fx.hidden = true; fixSync(); }
   var box = el("div", "block"), mic = el("button", "mic"), warn = el("div", "warnbox"), retry = el("button", "btn alt", "Try recording again"), done = el("div", "block"), model = el("div", "fb", "<span class='k'>Model answer</span><br>" + b.model), mine = soundBox(null, { label: "Listen to yourself", alt: true }), again = el("button", "btn alt", "Record again");
   var up = el("label", "btn photo"), upIn = el("input"); upIn.type = "file"; upIn.accept = /iP(hone|ad|od)/.test(navigator.userAgent) ? "audio/*,video/*" : "audio/*"; if (/Android/.test(navigator.userAgent)) upIn.setAttribute("capture", ""); upIn.id = "voicefile-" + id.replace(/\W/g, "-"); up.appendChild(document.createTextNode("🎙️ Record on my phone and send")); up.appendChild(upIn); up.hidden = true;
   var recB = el("button", "btn", "🎙️ Record my answer"); recB.type = "button"; recB.hidden = true;
@@ -315,12 +498,13 @@ function blockSay(b, id, scr) {
     if (micMissing()) { /* no microphone here: the phone's recorder comes first */
       mic.className = "mic wait"; mic.innerHTML = "<span>Can't record? Tap here and say it aloud</span>"; up.hidden = false; recB.hidden = !fromApp();
       if (fromApp() && !recFailed) { mic.hidden = true; up.hidden = true; } /* opened from Telegram: only the gold Record button */
-      warn.textContent = fromApp() ? "Press the blue button. A recording page opens: speak there, and you come back here." : "This app can't use the microphone. Press the blue button and record with your phone's recorder."; warn.hidden = false; return;
+      warn.textContent = fromApp() ? "Press the blue button. A recording page opens: speak there, and you come back here." : "This app can't use the microphone. Press the blue button and record with your phone's recorder."; warn.hidden = false;
+      if (!fromApp() && fx.hidden) fxPut(inAppBrowser() ? "inapp" : "mic"); return;
     }
     mic.className = "mic"; mic.innerHTML = "<span class='ic'>&#127897;&#65039;</span><span>" + (txt || "Tap here and speak") + "</span><span class='tm'>" + fmt(b.seconds) + "</span>";
   }
   function cleanup() { clearInterval(iv); iv = null; ms = null; if (ac) { try { ac.close(); } catch (e) {} ac = null; } }
-  function finish() { st.r[id] = "done"; save(); mode = "done"; mic.hidden = true; warn.hidden = true; retry.hidden = true; up.hidden = true; recB.hidden = true; done.hidden = false; good(); scr.update(); }
+  function finish() { fxOff(); st.r[id] = "done"; save(); mode = "done"; mic.hidden = true; warn.hidden = true; retry.hidden = true; up.hidden = true; recB.hidden = true; done.hidden = false; good(); scr.update(); }
   function aloud(note) {
     cleanup(); mode = "aloud"; left = b.minSpeech ? Math.min(b.seconds, Math.max(60, b.minSpeech * 4)) : b.seconds; warn.textContent = note; warn.hidden = false; mic.className = "mic wait"; mic.hidden = false; retry.hidden = micMissing(); up.hidden = false; recB.hidden = !fromApp();
     function dr() { mic.innerHTML = "<span class='ic'>&#128483;&#65039;</span><span>Say it aloud now</span><span class='tm'>" + fmt(left) + "</span>"; }
@@ -375,7 +559,7 @@ function blockSay(b, id, scr) {
         if (heard >= need) sl.textContent = "Good! Tap here when you finish.";
         if (left <= 0) stop();
       }, 100);
-    }).catch(function () { aloud((micMissing() ? "This app can't use the microphone." : MIC_SAY[micErr] || MIC_SAY.off) + " Or press the blue button and record with your phone's recorder."); });
+    }).catch(function () { aloud((micMissing() ? "This app can't use the microphone." : MIC_SAY[micErr] || MIC_SAY.off) + " Or press the blue button and record with your phone's recorder."); fxPut(inAppBrowser() ? "inapp" : "mic", { err: micErr }); });
   }
   function stop() { if (mode !== "rec") return; mode = "stopping"; clearInterval(iv); iv = null; try { mr.stop(); } catch (e) { cleanup(); idle(); } }
   function evaluate(blob) {
@@ -384,7 +568,7 @@ function blockSay(b, id, scr) {
       miss();
       if (heard < 600) {
         silent++;
-        if (silent >= 2) { aloud("I can't hear you. Check your microphone. Record on your phone and send it, or say your answer aloud."); return; }
+        if (silent >= 2) { aloud("I can't hear you. Check your microphone. Record on your phone and send it, or say your answer aloud."); fxPut("silent"); return; }
         idle(); warn.textContent = "I can't hear you. Speak louder and try again."; warn.hidden = false; return;
       }
       /* speech was heard: one more try, then the recording is accepted, so nobody gets stuck */
@@ -394,12 +578,12 @@ function blockSay(b, id, scr) {
   }
   mic.onclick = function (e) { e.stopPropagation(); if (mode === "idle") start(); else if (mode === "rec") stop(); };
   scr.tapAny = function () { if (micMissing()) return; if (mode === "idle") start(); else if (mode === "rec") stop(); };
-  retry.onclick = function (e) { e.stopPropagation(); cleanup(); silent = 0; micDenied = false; warn.hidden = true; idle(); start(); };
+  retry.onclick = function (e) { e.stopPropagation(); fxOff(); cleanup(); silent = 0; micDenied = false; warn.hidden = true; idle(); start(); };
   again.onclick = function (e) { e.stopPropagation(); done.hidden = true; micDenied = false; silent = 0; short = 0; delete st.r[id]; save(); scr.update(); idle(); start(); };
   scr.onleave(function () { cancelled = true; if (mode === "rec") { try { mr.onstop = null; mr.stop(); } catch (e) {} } cleanup(); });
   idle();
   if (st.r[id]) { mode = "done"; mic.hidden = true; done.hidden = false; done.firstChild.textContent = "Read the model answer."; }
-  box.append(warn, recB, up, mic, retry, done); scr.need(id, false); return box;
+  box.append(warn, fx, recB, up, mic, retry, done); scr.need(id, false); return box;
 }
 function blockTimer(b, id, scr) {
   var box = el("div", "block"), go = el("button", "mic"), model = el("div", "fb", "<span class='k'>Examples</span><br>" + b.model), iv = null, left = b.seconds;
@@ -930,9 +1114,15 @@ function startScreen() {
     go.disabled = !inp.value.trim() || !st.lang || micAsking; go.textContent = micAsking ? "Press Allow to turn on the microphone" : goText;
     var speaks = lessonSpeaks() && st.i < L.screens.length - 1, kind = !speaks ? "" : fromApp() ? "app" : inAppBrowser() && !micLive() ? (isIOS() ? "inappios" : "inapp") : micMissing() ? (isIOS() ? "safari" : "none") : micDenied ? micErr : "";
     micNote.hidden = !kind;
-    if (kind) micNote.textContent = MIC_NOTES[kind][st.lang || "en"];
+    /* Telegram and microphone problems get the help box with buttons; the others keep their short note */
+    var fk = { inapp: "inapp", inappios: "inapp", off: "mic", busy: "mic", nomic: "mic" }[kind];
+    if (kind && fk) { if (micNote.dataset.k !== kind + st.lang) { micNote.dataset.k = kind + st.lang; micNote.className = "block"; micNote.textContent = ""; micNote.appendChild(fixBox(fk, { err: fk === "mic" ? kind : "", noBack: true })); } }
+    else if (kind) { micNote.dataset.k = ""; micNote.className = "warnbox"; micNote.textContent = MIC_NOTES[kind][st.lang || "en"]; }
+    else micNote.dataset.k = "";
+    fixSync();
   }
   micWatch = upd;
+  langs.addEventListener("click", function () { setTimeout(upd, 0); });
   inp.oninput = function () { gateBox.hidden = true; go.classList.remove("alt"); upd(); };
   inp.onkeydown = function (e) { if (e.key === "Enter" && !go.disabled) go.click(); };
   var gateBox = el("div", "warnbox"), gateBusy = false, gateOpen = false; gateBox.hidden = true;
@@ -988,7 +1178,7 @@ function startScreen() {
   };
   a.append(logo, head, chips, el("p", "prep needs", "<span>&#128211; Notebook and pen</span><span>&#127911; Sound on</span>"), lab, lw, go);
   if (lessonSpeaks()) a.insertBefore(el("p", "prep", (micMissing() ? "" : "&#127897;&#65039; Press Allow for the microphone. ") + (collectUrl() ? "Your work goes to Mr. Dilshod." : "")), go);
-  a.insertBefore(micNote, go); a.insertBefore(gateBox, go);
+  a.insertBefore(micNote, go); a.insertBefore(gateBox, go); a.appendChild(fixLink());
   if (st.i > 0) { var re = el("button", "linkbtn", "Start again from the beginning"); re.type = "button"; re.onclick = function () { st = { name: inp.value.trim(), lang: st.lang, i: -1, r: {}, c: {}, redo: st.redo }; save(); startScreen(); }; a.appendChild(re); }
   root.textContent = ""; root.appendChild(a);
   if (st.i < LESSON.screens.length - 1) askMic();
@@ -1023,7 +1213,7 @@ function show() {
       if (!gated || st.r[k + "~"]) return;
       var h = { key: k + "~", kind: kind, node: m }; hear.push(h);
       hearing(m, function () { return h.key; }, function () { st.r[h.key] = "heard"; save(); update(); });
-      m.addEventListener("error", function () { setTimeout(function () { st.r[h.key] = "heard"; save(); update(); }, 8000); });
+      m.addEventListener("error", function () { fixShow("net"); setTimeout(function () { st.r[h.key] = "heard"; save(); update(); }, 8000); });
     },
     watch: function (f) { watchers.push(f); },
     update: update
@@ -1046,6 +1236,7 @@ function show() {
   });
   if (after) app.appendChild(after);
   if (s.end) app.appendChild(endScreen());
+  app.appendChild(fixLink()); fixSync();
   function tasksDone() { return req.every(function (k) { return st.r[k]; }); }
   function unheard() { for (var k = 0; k < hear.length; k++) if (!st.r[hear[k].key] && !(hear[k].key === i + ".a~" && after && after.hidden)) return hear[k]; return null; }
   function complete() { return tasksDone() && !unheard(); }
