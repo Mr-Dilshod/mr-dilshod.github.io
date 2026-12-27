@@ -19,7 +19,7 @@ h1{font:800 28px/1.2 Georgia,serif;margin:0}
 <body>
 <main>
   <h1>Update the master files</h1>
-  <p class="box">This removes the dots from the loading line in your lesson files:<br><b>Loading the lesson… · Dars yuklanmoqda… · …</b> → each language on its own line.<br>Nothing else in the files changes.</p>
+  <p class="box">This updates the loading screen in your lesson files: no dots, each language on its own line, and the text in the center.<br>Nothing else in the files changes.</p>
   <p>Press the button, choose the folder <b>D:\Downloads\Ⓓ English</b>, then press <b>Allow</b> / <b>Save changes</b> when Chrome asks.</p>
   <button class="btn" id="go" type="button">📁 Choose the Ⓓ English folder</button>
   <div id="log"></div>
@@ -27,6 +27,7 @@ h1{font:800 28px/1.2 Georgia,serif;margin:0}
 <script>
 var OLD = "<b>Loading the lesson… · Dars yuklanmoqda… · Урок загружается… · Дарс бор мешавад…</b>";
 var NEW = "<b>Loading the lesson…<br>Dars yuklanmoqda…<br>Урок загружается…<br>Дарс бор мешавад…</b>";
+var OLD2 = '<div id="nojs">', NEW2 = '<div id="nojs" style="text-align:center;padding:32px 20px">';
 var log = document.getElementById("log"), go = document.getElementById("go");
 function line(t, c) { var p = document.createElement("div"); p.className = c || ""; p.textContent = t; log.appendChild(p); p.scrollIntoView({ block: "nearest" }); }
 if (!window.showDirectoryPicker) { go.disabled = true; line("Open this page in Google Chrome on your computer.", "bad"); }
@@ -43,9 +44,9 @@ go.onclick = async function () {
     var n = names[i];
     try {
       var fh = await dir.getFileHandle(n), file = await fh.getFile(), text = await file.text();
-      if (text.indexOf(OLD) < 0) { line("• " + n + ": already up to date", "skip"); continue; }
+      if (text.indexOf(OLD) < 0 && text.indexOf(OLD2) < 0) { line("• " + n + ": already up to date", "skip"); continue; }
       line("… " + n + ": updating", "skip");
-      var w = await fh.createWritable(); await w.write(text.replace(OLD, NEW)); await w.close();
+      var w = await fh.createWritable(); await w.write(text.replace(OLD, NEW).replace(OLD2, NEW2)); await w.close();
       log.lastChild.textContent = "✓ " + n + ": updated"; log.lastChild.className = "ok"; done++;
     } catch (e) { line("✗ " + n + ": " + (e && e.message || e), "bad"); }
   }
