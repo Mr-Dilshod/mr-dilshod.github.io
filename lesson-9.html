@@ -782,6 +782,19 @@ function langName() { var l = LANGS.filter(function (x) { return x[0] === st.lan
 var PASS_KEY = "dee-pass-";
 function passedHere(n) { try { return localStorage.getItem(PASS_KEY + n) === "1"; } catch (e) { return false; } }
 function markPassed(n) { try { localStorage.setItem(PASS_KEY + n, "1"); } catch (e) {} }
+var REDO_NOTES = {
+  again: { en: "🔁 Mr. Dilshod asks you to do Lesson {n} again, honestly this time. Your old answers are cleared. Press Start.", uz: "🔁 Mr. Dilshod Lesson {n} ni qaytadan, bu safar halol bajarishingizni soʻraydi. Eski javoblaringiz oʻchirildi. Start ni bosing.", ru: "🔁 Mr. Dilshod просит пройти Lesson {n} заново, на этот раз честно. Старые ответы стёрты. Нажмите Start.", tg: "🔁 Mr. Dilshod хоҳиш мекунад, ки Lesson {n}-ро аз нав, ин дафъа ҳалол иҷро кунед. Ҷавобҳои кӯҳна пок шуданд. Start-ро пахш кунед." },
+  first: { en: "🔒 First do Lesson {p} again: Mr. Dilshod sent it back. Then this lesson opens.", uz: "🔒 Avval Lesson {p} ni qaytadan bajaring: Mr. Dilshod uni qaytardi. Keyin bu dars ochiladi.", ru: "🔒 Сначала пройдите заново Lesson {p}: Mr. Dilshod вернул его. Потом откроется этот урок.", tg: "🔒 Нахуст Lesson {p}-ро аз нав иҷро кунед: Mr. Dilshod онро баргардонд. Пас ин дарс кушода мешавад." }
+};
+function redoText(k, p) { return (REDO_NOTES[k][st.lang || "en"] || REDO_NOTES[k].en).replace(/\{p\}/g, p).replace(/\{n\}/g, LESSON.number); }
+/* has Mr. Dilshod sent a lesson back for a redo (after cheating)? [{n, id}]; no answer counts as none */
+function askRedo(name, done) {
+  var u = collectUrl(); if (!u) { done([]); return; }
+  var t = setTimeout(function () { t = null; done([]); }, 12000);
+  fetch(u + "?redo=1&name=" + encodeURIComponent(name) + "&t=" + Date.now()).then(function (r) { return r.text(); }).then(function (x) {
+    if (!t) return; clearTimeout(t); var j = null; try { j = JSON.parse(x); } catch (e) {} done(j && j.redo || []);
+  }).catch(function () { if (t) { clearTimeout(t); done([]); } });
+}
 var GATE_NOTES = {
   lock: { en: "🔒 Lesson {n} opens after Lesson {p}. First finish Lesson {p} with more than 50%.", uz: "🔒 Avval Lesson {p} ni 50% dan yuqori natija bilan tugating, keyin Lesson {n} ochiladi.", ru: "🔒 Сначала пройдите Lesson {p} больше чем на 50%, потом откроется Lesson {n}.", tg: "🔒 Нахуст Lesson {p}-ро бо баҳои беш аз 50% тамом кунед, пас Lesson {n} кушода мешавад." },
   name: { en: "Did Lesson {p} with your name written differently? Tell Mr. Dilshod.", uz: "Lesson {p} ni ismingizni boshqacha yozib oʻtgan boʻlsangiz, Mr. Dilshodga ayting.", ru: "Проходили Lesson {p} с другим написанием имени? Скажите Mr. Dilshod.", tg: "Агар Lesson {p}-ро бо номи дигаргуна навишташуда гузашта бошед, ба Mr. Dilshod гӯед." },
@@ -856,7 +869,32 @@ function startScreen() {
   inp.oninput = function () { gateBox.hidden = true; go.classList.remove("alt"); upd(); };
   inp.onkeydown = function (e) { if (e.key === "Enter" && !go.disabled) go.click(); };
   var gateBox = el("div", "warnbox"), gateBusy = false, gateOpen = false; gateBox.hidden = true;
+  var redoAsked = false;
   go.onclick = function () {
+    /* a lesson sent back for a redo starts again from the beginning; an earlier one sent back locks this lesson (unless finished) */
+    if (!PREVIEW && !redoAsked && collectUrl() && inp.value.trim()) {
+      if (gateBusy) return; gateBusy = true; gateBox.hidden = true; go.disabled = true; go.textContent = "Checking…";
+      askRedo(inp.value.trim(), function (list) {
+        gateBusy = false; redoAsked = true; upd();
+        var mine = list.filter(function (x) { return +x.n === L.number; })[0];
+        var back = list.filter(function (x) { return +x.n < L.number; }).sort(function (a, b) { return a.n - b.n; })[0];
+        if (mine && String(mine.id) !== String(st.redo || "")) {
+          try { localStorage.removeItem(PASS_KEY + L.number); } catch (e) {}
+          st = { name: inp.value.trim(), lang: st.lang, i: -1, r: {}, c: {}, redo: String(mine.id) }; save();
+          var old = document.querySelector(".linkbtn"); if (old) old.hidden = true;
+          goText = "Start the lesson"; upd(); askMic();
+          gateBox.innerHTML = ""; gateBox.hidden = false; gateBox.appendChild(el("p", null, esc(redoText("again"))));
+          return;
+        }
+        if (back && st.i < L.screens.length - 1) {
+          gateBox.innerHTML = ""; gateBox.hidden = false; gateBox.appendChild(el("p", null, esc(redoText("first", back.n))));
+          var op = el("a", "btn", "Open Lesson " + back.n); op.href = "https://mr-dilshod.github.io/lesson-" + back.n + ".html"; op.style.cssText = "display:block;text-align:center;text-decoration:none;margin:10px 0"; gateBox.appendChild(op);
+          redoAsked = false; go.classList.add("alt"); miss(); return;
+        }
+        go.onclick();
+      });
+      return;
+    }
     /* a new lesson (not started yet) opens only after the previous lesson was passed */
     if (L.number > 1 && st.i < 0 && !PREVIEW && !gateOpen && collectUrl() && !passedHere(L.number - 1)) {
       if (gateBusy) return; gateBusy = true; gateBox.hidden = true; go.disabled = true; go.textContent = "Checking Lesson " + (L.number - 1) + "…";
@@ -884,7 +922,7 @@ function startScreen() {
   a.append(logo, head, chips, el("p", "prep needs", "<span>&#128211; Notebook and pen</span><span>&#127911; Sound on</span>"), lab, lw, go);
   if (lessonSpeaks()) a.insertBefore(el("p", "prep", (micMissing() ? "" : "&#127897;&#65039; Press Allow for the microphone. ") + (collectUrl() ? "Your work goes to Mr. Dilshod." : "")), go);
   a.insertBefore(micNote, go); a.insertBefore(gateBox, go);
-  if (st.i > 0) { var re = el("button", "linkbtn", "Start again from the beginning"); re.type = "button"; re.onclick = function () { st = { name: inp.value.trim(), lang: st.lang, i: -1, r: {}, c: {} }; save(); startScreen(); }; a.appendChild(re); }
+  if (st.i > 0) { var re = el("button", "linkbtn", "Start again from the beginning"); re.type = "button"; re.onclick = function () { st = { name: inp.value.trim(), lang: st.lang, i: -1, r: {}, c: {}, redo: st.redo }; save(); startScreen(); }; a.appendChild(re); }
   root.textContent = ""; root.appendChild(a);
   if (st.i < LESSON.screens.length - 1) askMic();
   upd();
@@ -1023,7 +1061,7 @@ function endScreen() {
     /* the screen's heading said "Well done": say it softly instead */
     var hd = document.querySelector("#app > div:first-child"); if (hd) hd.innerHTML = "<p class='eye'>Almost there</p><h2>One more try 💪</h2>";
     var redo = el("button", "btn", "🔁 Do the lesson again"); redo.type = "button";
-    redo.onclick = function () { st = { name: st.name, lang: st.lang, i: 0, r: {}, c: {} }; save(); if (wantFs) fsEnter(); show(); };
+    redo.onclick = function () { st = { name: st.name, lang: st.lang, i: 0, r: {}, c: {}, redo: st.redo }; save(); if (wantFs) fsEnter(); show(); };
     box.appendChild(redo);
     box.appendChild(el("p", "prep", "Get more than 50%, and your homework and the worksheet open."));
     var wl0 = wordList(); if (wl0) box.appendChild(wl0);
