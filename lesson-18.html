@@ -1284,7 +1284,7 @@ function show() {
   });
   if (after) app.appendChild(after);
   if (s.end) app.appendChild(endScreen());
-  if (!helpData()[String(i)]) app.appendChild(fixLink()); fixSync();
+  if (!helpData()[String(i)] && !s.end) app.appendChild(fixLink()); fixSync();
   function tasksDone() { return req.every(function (k) { return st.r[k]; }); }
   function unheard() { for (var k = 0; k < hear.length; k++) if (!st.r[hear[k].key] && !(hear[k].key === i + ".a~" && after && after.hidden)) return hear[k]; return null; }
   function complete() { return tasksDone() && !unheard(); }
