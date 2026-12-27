@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Update the master files · Ⓓ English</title>
+<style>
+body{margin:0;background:#F5F8FB;color:#1F2A44;font:500 18px/1.5 'Segoe UI',system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:28px 18px;display:grid;gap:16px}
+h1{font:800 28px/1.2 Georgia,serif;margin:0}
+.btn{border:0;border-radius:12px;background:#0089C2;color:#fff;font:800 19px/1.2 inherit;padding:16px 20px;cursor:pointer}
+.btn[disabled]{background:#ccd3dc;cursor:default}
+#log{display:grid;gap:6px;font-size:16px}
+.ok{color:#2F8F5B;font-weight:700}.skip{color:#5A6478}.bad{color:#C2413A;font-weight:700}
+.box{background:#fff;border:1px solid rgba(31,42,68,.14);border-radius:12px;padding:14px 16px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Update the master files</h1>
+  <p class="box">This removes the dots from the loading line in your lesson files:<br><b>Loading the lesson… · Dars yuklanmoqda… · …</b> → each language on its own line.<br>Nothing else in the files changes.</p>
+  <p>Press the button, choose the folder <b>D:\Downloads\Ⓓ English</b>, then press <b>Allow</b> / <b>Save changes</b> when Chrome asks.</p>
+  <button class="btn" id="go" type="button">📁 Choose the Ⓓ English folder</button>
+  <div id="log"></div>
+</main>
+<script>
+var OLD = "<b>Loading the lesson… · Dars yuklanmoqda… · Урок загружается… · Дарс бор мешавад…</b>";
+var NEW = "<b>Loading the lesson…<br>Dars yuklanmoqda…<br>Урок загружается…<br>Дарс бор мешавад…</b>";
+var log = document.getElementById("log"), go = document.getElementById("go");
+function line(t, c) { var p = document.createElement("div"); p.className = c || ""; p.textContent = t; log.appendChild(p); p.scrollIntoView({ block: "nearest" }); }
+if (!window.showDirectoryPicker) { go.disabled = true; line("Open this page in Google Chrome on your computer.", "bad"); }
+go.onclick = async function () {
+  var dir;
+  try { dir = await window.showDirectoryPicker({ mode: "readwrite" }); } catch (e) { return; }
+  go.disabled = true; log.textContent = "";
+  var names = [];
+  for await (var [name, h] of dir.entries()) if (h.kind === "file" && /^lesson-\d+\.html$/.test(name)) names.push(name);
+  names.sort(function (a, b) { return parseInt(a.slice(7)) - parseInt(b.slice(7)); });
+  if (!names.length) { line("No lesson files here. Choose the folder D:\\Downloads\\Ⓓ English.", "bad"); go.disabled = false; return; }
+  var done = 0;
+  for (var i = 0; i < names.length; i++) {
+    var n = names[i];
+    try {
+      var fh = await dir.getFileHandle(n), file = await fh.getFile(), text = await file.text();
+      if (text.indexOf(OLD) < 0) { line("• " + n + ": already up to date", "skip"); continue; }
+      line("… " + n + ": updating", "skip");
+      var w = await fh.createWritable(); await w.write(text.replace(OLD, NEW)); await w.close();
+      log.lastChild.textContent = "✓ " + n + ": updated"; log.lastChild.className = "ok"; done++;
+    } catch (e) { line("✗ " + n + ": " + (e && e.message || e), "bad"); }
+  }
+  line("Done: " + done + " file(s) updated. You can close this page.", "ok");
+};
+</script>
+</body>
+</html>
