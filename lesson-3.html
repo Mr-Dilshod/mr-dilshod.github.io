@@ -300,7 +300,7 @@ function reveal(node) {
 }
 function fmt(n) { return Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0"); }
 /* ---------- problem help: opens by itself where a problem is noticed (Telegram, microphone, silence, sound not loading);
-   "Something not working?" at the bottom of every screen opens the menu. Texts in the student's language. ---------- */
+   "🛠️ Problem" at the bottom of every screen opens the menu. Texts in the student's language. ---------- */
 var FIX_T = {
   menu: { en: "What isn't working? Choose:", uz: "Nima ishlamayapti? Tanlang:", ru: "Что не работает? Выберите:", tg: "Чӣ кор намекунад? Интихоб кунед:" },
   oMic: { en: "🎙️ The microphone doesn't work", uz: "🎙️ Mikrofon ishlamayapti", ru: "🎙️ Не работает микрофон", tg: "🎙️ Микрофон кор намекунад" },
@@ -387,7 +387,7 @@ function fixBox(kind, o) {
   function steps(list) { return "<ol>" + list.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>"; }
   function btn(t, main, f) { var b = el("button", "btn" + (main ? " fixgo" : " alt"), t); b.type = "button"; b.onclick = function (e) { e.stopPropagation(); f(); }; return b; }
   var first = kind;
-  function back() { return o.noBack ? null : btn(first === "menu" ? "← Back" : "🛠️ Something else?", false, function () { go("menu"); }); }
+  function back() { return o.noBack ? null : btn(first === "menu" ? "← Back" : "🛠️ Another problem", false, function () { go("menu"); }); }
   function put() { inn.textContent = ""; Array.prototype.forEach.call(arguments, function (x) { if (x) inn.appendChild(x); }); fixSync(); }
   function go(k) { kind = k; draw(); }
   function reload() { return btn("🔄 Reload the page", true, function () { location.reload(); }); }
@@ -433,7 +433,7 @@ function fixBox(kind, o) {
       [["mic", FIX_T.oMic], ["sound", FIX_T.oSound], ["browser", isIOS() ? FIX_T.oSafari : FIX_T.oChrome], ["write", FIX_T.oWrite]].forEach(function (x) {
         var b = el("button", "opt", fixL(x[1])); b.type = "button"; b.onclick = function (e) { e.stopPropagation(); go(x[0]); }; opts.appendChild(b);
       });
-      put(bub("🛠️ Something not working?", fixL(FIX_T.menu)), opts, o.close ? btn("✕ Close", false, o.close) : null);
+      put(bub("🛠️ Problem", fixL(FIX_T.menu)), opts, o.close ? btn("✕ Close", false, o.close) : null);
     } else if (kind === "mic" || kind === "silent") micTest(kind === "silent" ? "silentIntro" : "");
     else if (kind === "sound") {
       put(bub("🔊 No sound?", fixL(FIX_T.soundQ) + steps(fixL(FIX_T.sound))), btn("🔊 Play a test sound", true, function () { stopVoice(); [523, 659, 784, 1047].forEach(function (f, k) { beep(f, 260, k * .3); }); }), back());
@@ -468,7 +468,7 @@ function fixBox(kind, o) {
 /* the grey line at the bottom of a screen */
 function fixLink() {
   fixCss();
-  var wrap = el("div", "block"), b = el("button", "fixlink", "🛠️ Something not working?"); b.type = "button"; wrap.appendChild(b);
+  var wrap = el("div", "block"), b = el("button", "fixlink", "🛠️ Problem"); b.type = "button"; wrap.appendChild(b);
   b.onclick = function (e) { e.stopPropagation(); b.hidden = true; var box = fixBox("menu", { close: function () { box.remove(); b.hidden = false; fixSync(); } }); wrap.appendChild(box); box.scrollIntoView({ behavior: "smooth", block: "nearest" }); };
   return wrap;
 }
@@ -516,7 +516,7 @@ function helpBox(i) {
       more.textContent = "";
       if (k < steps.length) { var b = el("button", "btn alt", NEXT[steps[k][0]] || "More"); b.type = "button"; b.onclick = function (ev) { ev.stopPropagation(); step(); }; more.appendChild(b); }
     }
-    var fl = el("button", "fixlink", "🛠️ Something not working?"); fl.type = "button";
+    var fl = el("button", "fixlink", "🛠️ Problem"); fl.type = "button";
     fl.onclick = function (ev) { ev.stopPropagation(); fl.hidden = true; var fb = fixBox("menu", { close: function () { fb.remove(); fl.hidden = false; fixSync(); } }); box.appendChild(fb); };
     var close = el("button", "btn alt", "✕ Close"); close.type = "button"; close.onclick = function (ev) { ev.stopPropagation(); box.remove(); open.hidden = false; fixSync(); };
     box.append(fl, close); fl.style.justifySelf = "start"; wrap.appendChild(box); step();
