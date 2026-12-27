@@ -59,8 +59,8 @@ go.onclick = async function () {
       var hj = P.help && P.help[n], tag = '\n<script type="application/json" id="help">';
       if (hj) {
         var a = text.indexOf(tag);
-        if (a > -1) { var z = text.indexOf("</script>\n", a); text = text.slice(0, a) + tag + hj + text.slice(z); }
-        else if (once(text, "\n<script>EWD.start(")) text = text.replace("\n<script>EWD.start(", tag + hj + "</script>\n<script>EWD.start(");
+        if (a > -1) { var z = text.indexOf("<\/script>\n", a); text = text.slice(0, a) + tag + hj + text.slice(z); }
+        else if (once(text, "\n<script>EWD.start(")) text = text.replace("\n<script>EWD.start(", tag + hj + "<\/script>\n<script>EWD.start(");
       }
       if (text === before) { line("• " + n + ": already up to date", "skip"); continue; }
       line("… " + n + ": updating", "skip");
