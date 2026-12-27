@@ -353,6 +353,7 @@ var FIX_T = {
   net: { en: "The sound didn't load. Check your internet (Wi‑Fi or mobile data), then reload the page. Your answers stay saved.", uz: "Ovoz yuklanmadi. Internetni tekshiring (Wi‑Fi yoki mobil internet), keyin sahifani yangilang. Javoblaringiz saqlanib qoladi.", ru: "Звук не загрузился. Проверьте интернет (Wi‑Fi или мобильный), потом обновите страницу. Ваши ответы сохранятся.", tg: "Овоз бор нашуд. Интернетро санҷед (Wi‑Fi ё интернети мобилӣ), пас саҳифаро нав кунед. Ҷавобҳоятон нигоҳ дошта мешаванд." },
   write: { en: "Write the problem in a few words (any language). Mr. Dilshod will see it.", uz: "Muammoni qisqacha yozing (istalgan tilda). Mr. Dilshod uni koʻradi.", ru: "Коротко опишите проблему (на любом языке). Mr. Dilshod её увидит.", tg: "Мушкилро кӯтоҳ нависед (бо ҳар забон). Mr. Dilshod онро мебинад." },
   sent: { en: "✓ Sent to Mr. Dilshod.", uz: "✓ Mr. Dilshodga yuborildi.", ru: "✓ Отправлено Mr. Dilshod.", tg: "✓ Ба Mr. Dilshod фиристода шуд." },
+  sending: { en: "Sending to Mr. Dilshod…", uz: "Mr. Dilshodga yuborilmoqda…", ru: "Отправляется Mr. Dilshod…", tg: "Ба Mr. Dilshod фиристода мешавад…" },
   noNet: { en: "No internet. It will be sent when you are back online.", uz: "Internet yoʻq. Internet paydo boʻlganda yuboriladi.", ru: "Нет интернета. Отправится, когда появится интернет.", tg: "Интернет нест. Вақте интернет пайдо шавад, фиристода мешавад." }
 };
 function fixL(x) { return x ? x[st.lang] || x.en : ""; }
@@ -455,7 +456,7 @@ function fixBox(kind, o) {
       var send = btn("✉️ Send", true, function () {
         var v = ta.value.trim(); if (!v) { ta.focus(); return; }
         var nm = st.name || (document.getElementById("student-name") || {}).value || "(no name)";
-        send.disabled = true; line.hidden = false; line.textContent = "…";
+        send.disabled = true; line.hidden = false; line.textContent = fixL(FIX_T.sending);
         if (!collectUrl()) { line.textContent = fixL(FIX_T.sent); return; }
         outbox.push({ data: { kind: "text", lesson: LESSON.number, name: nm, lang: st.lang ? langName() : "", task: "🛠️ Problem", answers: v + " (" + fixInfo() + ")", count: 0, time: stamp().replace(/ (\d\d)-(\d\d)-(\d\d)$/, " $1:$2:$3") },
           ok: function () { line.textContent = fixL(FIX_T.sent); }, fail: function () { line.textContent = fixL(FIX_T.noNet); } }); flush();
