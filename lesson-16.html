@@ -536,7 +536,12 @@ function blockSay(b, id, scr) {
   var sentLine = el("p", "sent"); sentLine.hidden = true;
   /* help for a microphone problem appears right here */
   var fx = el("div", "block"); fx.hidden = true;
-  function fxPut(k, o) { fx.textContent = ""; fx.appendChild(fixBox(k, o)); fx.hidden = false; fixSync(); }
+  function fxPut(k, o) {
+    fx.textContent = ""; fx.appendChild(fixBox(k, o));
+    /* in the Problem box (the student's language): without a recording Next stays locked, and the phone's recorder is the way out */
+    var inn = fx.querySelector(".fx-in"); if (inn && (mode === "blocked" || micMissing())) inn.insertBefore(el("div", "fx-b", NOREC_T[st.lang] || NOREC_T.en), inn.firstChild);
+    fx.hidden = false; fixSync();
+  }
   function fxOff() { if (fx.hidden) return; fx.textContent = ""; fx.hidden = true; fixSync(); }
   var box = el("div", "block"), mic = el("button", "mic"), warn = el("div", "warnbox"), retry = el("button", "btn alt", "Try recording again"), done = el("div", "block"), model = el("div", "fb", "<span class='k'>Model answer</span><br>" + b.model), mine = soundBox(null, { label: "Listen to yourself", alt: true }), again = el("button", "btn alt", "Record again");
   var up = el("label", "btn photo"), upIn = el("input"); upIn.type = "file"; upIn.accept = /iP(hone|ad|od)/.test(navigator.userAgent) ? "audio/*,video/*" : "audio/*"; if (/Android/.test(navigator.userAgent)) upIn.setAttribute("capture", ""); upIn.id = "voicefile-" + id.replace(/\W/g, "-"); up.appendChild(document.createTextNode("🎙️ Record on my phone and send")); up.appendChild(upIn); up.hidden = true;
@@ -550,7 +555,7 @@ function blockSay(b, id, scr) {
     if (micMissing()) { /* no microphone here: the phone's recorder comes first */
       mic.hidden = true; up.hidden = false; recB.hidden = !fromApp();
       if (fromApp() && !recFailed) { mic.hidden = true; up.hidden = true; } /* opened from Telegram: only the gold Record button */
-      warn.textContent = fromApp() ? "Press the blue button. A recording page opens: speak there, and you come back here." : "This app can't use the microphone. Press the blue button and record with your phone's recorder."; warn.hidden = false;
+      warn.textContent = fromApp() ? "Press the blue button. A recording page opens: speak there, and you come back here." : "🎙️ No microphone here. Record on your phone and send it."; warn.hidden = false;
       if (!fromApp() && fx.hidden) fxPut(inAppBrowser() ? "inapp" : "mic"); return;
     }
     mic.className = "mic"; mic.innerHTML = "<span class='ic'>&#127897;&#65039;</span><span>" + (txt || "Tap here and speak") + "</span><span class='tm'>" + fmt(b.seconds) + "</span>";
@@ -559,7 +564,7 @@ function blockSay(b, id, scr) {
   function finish() { fxOff(); st.r[id] = "done"; save(); mode = "done"; mic.hidden = true; warn.hidden = true; retry.hidden = true; up.hidden = true; recB.hidden = true; done.hidden = false; good(); scr.update(); }
   function aloud(note) {
     /* no "say it aloud" any more (Dec 28): a speaking task opens only with a recording, in the lesson or a file from the phone's recorder */
-    cleanup(); mode = "blocked"; warn.innerHTML = NOREC_T[st.lang] || NOREC_T.en; warn.hidden = false; mic.hidden = true; retry.hidden = micMissing(); up.hidden = false; recB.hidden = !fromApp();
+    cleanup(); mode = "blocked"; warn.textContent = "🎙️ Record your voice to go on."; warn.hidden = false; mic.hidden = true; retry.hidden = micMissing(); up.hidden = false; recB.hidden = !fromApp();
   }
   function noteNoVoice() {
     /* the teacher can see that this student had no recording here */

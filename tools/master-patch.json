@@ -271,6 +271,23 @@
      "cleanup(); mode = \"blocked\"; warn.innerHTML = NOREC_T[st.lang] || NOREC_T.en; warn.hidden = false;"
     ]
    ]
+  },
+  {
+   "skip": "\"🎙️ Record your voice to go on.\"",
+   "pairs": [
+    [
+     "cleanup(); mode = \"blocked\"; warn.innerHTML = NOREC_T[st.lang] || NOREC_T.en; warn.hidden = false;",
+     "cleanup(); mode = \"blocked\"; warn.textContent = \"🎙️ Record your voice to go on.\"; warn.hidden = false;"
+    ],
+    [
+     "function fxPut(k, o) { fx.textContent = \"\"; fx.appendChild(fixBox(k, o)); fx.hidden = false; fixSync(); }",
+     "function fxPut(k, o) {\n    fx.textContent = \"\"; fx.appendChild(fixBox(k, o));\n    /* in the Problem box (the student's language): without a recording Next stays locked, and the phone's recorder is the way out */\n    var inn = fx.querySelector(\".fx-in\"); if (inn && (mode === \"blocked\" || micMissing())) inn.insertBefore(el(\"div\", \"fx-b\", NOREC_T[st.lang] || NOREC_T.en), inn.firstChild);\n    fx.hidden = false; fixSync();\n  }"
+    ],
+    [
+     "warn.textContent = fromApp() ? \"Press the blue button. A recording page opens: speak there, and you come back here.\" : \"This app can't use the microphone. Press the blue button and record with your phone's recorder.\";",
+     "warn.textContent = fromApp() ? \"Press the blue button. A recording page opens: speak there, and you come back here.\" : \"🎙️ No microphone here. Record on your phone and send it.\";"
+    ]
+   ]
   }
  ],
  "help": {
