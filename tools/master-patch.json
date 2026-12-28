@@ -1,5 +1,5 @@
 {
- "what": "This adds the latest lesson changes (Problem, 💬 Help, spelling notes, and speaking tasks that need a recording) to your lesson files and <b>Ⓓ English.js</b>.<br>Your voice notes, pictures and tracks don't change.",
+ "what": "This adds the latest lesson changes (Problem, 💬 Help, spelling notes, speaking tasks that need a recording, and the Blocked list) to your lesson files and <b>Ⓓ English.js</b>.<br>Your voice notes, pictures and tracks don't change.",
  "steps": [
   {
    "skip": "function fixBox(",
@@ -286,6 +286,27 @@
     [
      "warn.textContent = fromApp() ? \"Press the blue button. A recording page opens: speak there, and you come back here.\" : \"This app can't use the microphone. Press the blue button and record with your phone's recorder.\";",
      "warn.textContent = fromApp() ? \"Press the blue button. A recording page opens: speak there, and you come back here.\" : \"🎙️ No microphone here. Record on your phone and send it.\";"
+    ]
+   ]
+  },
+  {
+   "skip": "var BLOCK_NOTE",
+   "pairs": [
+    [
+     "function askRedo(name, done) {",
+     "var BLOCK_NOTE = { en: \"🔒 This course is closed for you. If you think this is a mistake, write to Mr. Dilshod.\", uz: \"🔒 Bu kurs siz uchun yopilgan. Xato deb oʻylasangiz, Mr. Dilshodga yozing.\", ru: \"🔒 Этот курс для вас закрыт. Если это ошибка, напишите Mr. Dilshod.\", tg: \"🔒 Ин курс барои шумо пӯшида аст. Агар хато бошад, ба Mr. Dilshod нависед.\" };\nfunction askRedo(name, done) {"
+    ],
+    [
+     "fetch(u + \"?redo=1&name=\" + encodeURIComponent(name) + \"&t=\" + Date.now())",
+     "fetch(u + \"?redo=1&name=\" + encodeURIComponent(name) + \"&dev=\" + encodeURIComponent(devId()) + \"&t=\" + Date.now())"
+    ],
+    [
+     "done(j && j.redo || []);",
+     "done(j && j.redo || [], !!(j && j.blocked));"
+    ],
+    [
+     "      askRedo(inp.value.trim(), function (list) {\n        gateBusy = false; redoAsked = true; upd();",
+     "      askRedo(inp.value.trim(), function (list, blocked) {\n        gateBusy = false; redoAsked = true; upd();\n        /* a student Mr. Dilshod closed the course for (Blocked tab): no lesson opens */\n        if (blocked) { gateBox.innerHTML = \"\"; gateBox.hidden = false; gateBox.appendChild(el(\"p\", null, esc(BLOCK_NOTE[st.lang] || BLOCK_NOTE.en))); redoAsked = false; go.classList.add(\"alt\"); miss(); return; }"
     ]
    ]
   }

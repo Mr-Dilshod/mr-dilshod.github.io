@@ -1098,11 +1098,12 @@ var REDO_NOTES = {
 };
 function redoText(k, p) { return (REDO_NOTES[k][st.lang || "en"] || REDO_NOTES[k].en).replace(/\{p\}/g, p).replace(/\{n\}/g, LESSON.number); }
 /* has Mr. Dilshod sent a lesson back for a redo (after cheating)? [{n, id}]; no answer counts as none */
+var BLOCK_NOTE = { en: "🔒 This course is closed for you. If you think this is a mistake, write to Mr. Dilshod.", uz: "🔒 Bu kurs siz uchun yopilgan. Xato deb oʻylasangiz, Mr. Dilshodga yozing.", ru: "🔒 Этот курс для вас закрыт. Если это ошибка, напишите Mr. Dilshod.", tg: "🔒 Ин курс барои шумо пӯшида аст. Агар хато бошад, ба Mr. Dilshod нависед." };
 function askRedo(name, done) {
   var u = collectUrl(); if (!u) { done([]); return; }
   var t = setTimeout(function () { t = null; done([]); }, 12000);
-  fetch(u + "?redo=1&name=" + encodeURIComponent(name) + "&t=" + Date.now()).then(function (r) { return r.text(); }).then(function (x) {
-    if (!t) return; clearTimeout(t); var j = null; try { j = JSON.parse(x); } catch (e) {} done(j && j.redo || []);
+  fetch(u + "?redo=1&name=" + encodeURIComponent(name) + "&dev=" + encodeURIComponent(devId()) + "&t=" + Date.now()).then(function (r) { return r.text(); }).then(function (x) {
+    if (!t) return; clearTimeout(t); var j = null; try { j = JSON.parse(x); } catch (e) {} done(j && j.redo || [], !!(j && j.blocked));
   }).catch(function () { if (t) { clearTimeout(t); done([]); } });
 }
 var GATE_NOTES = {
@@ -1190,8 +1191,10 @@ function startScreen() {
     /* a lesson sent back for a redo starts again from the beginning; an earlier one sent back locks this lesson (unless finished) */
     if (!PREVIEW && !redoAsked && collectUrl() && inp.value.trim()) {
       if (gateBusy) return; gateBusy = true; gateBox.hidden = true; go.disabled = true; go.textContent = "Checking…";
-      askRedo(inp.value.trim(), function (list) {
+      askRedo(inp.value.trim(), function (list, blocked) {
         gateBusy = false; redoAsked = true; upd();
+        /* a student Mr. Dilshod closed the course for (Blocked tab): no lesson opens */
+        if (blocked) { gateBox.innerHTML = ""; gateBox.hidden = false; gateBox.appendChild(el("p", null, esc(BLOCK_NOTE[st.lang] || BLOCK_NOTE.en))); redoAsked = false; go.classList.add("alt"); miss(); return; }
         var mine = list.filter(function (x) { return +x.n === L.number; })[0];
         var back = list.filter(function (x) { return +x.n < L.number; }).sort(function (a, b) { return a.n - b.n; })[0];
         if (mine && String(mine.id) !== String(st.redo || "")) {
