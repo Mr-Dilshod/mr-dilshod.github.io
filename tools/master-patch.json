@@ -1,5 +1,5 @@
 {
- "what": "This adds the latest lesson changes (Problem, 💬 Help, and a note in your sheet when a student fixes a spelling mistake) to your lesson files and <b>Ⓓ English.js</b>.<br>Your voice notes, pictures and tracks don't change.",
+ "what": "This adds the latest lesson changes (Problem, 💬 Help, spelling notes, and speaking tasks that need a recording) to your lesson files and <b>Ⓓ English.js</b>.<br>Your voice notes, pictures and tracks don't change.",
  "steps": [
   {
    "skip": "function fixBox(",
@@ -231,6 +231,44 @@
     [
      "answers: answers.map(function (a, i) { return marks[i] ? a + \" [⚠ spelling: \" + marks[i] + \"]\" : a; }).join(\"; \"),",
      "answers: answers.map(function (a, i) { return marks[i] ? a + \" [⚠ spelling: \" + marks[i] + \"]\" : fixed[i] ? a + \" [✓ fixed: \" + fixed[i] + \"]\" : a; }).join(\"; \"),"
+    ]
+   ]
+  },
+  {
+   "skip": "mode = \"blocked\"",
+   "pairs": [
+    [
+     "mic.className = \"mic wait\"; mic.innerHTML = \"<span>Can't record? Tap here and say it aloud</span>\"; up.hidden = false; recB.hidden = !fromApp();",
+     "mic.hidden = true; up.hidden = false; recB.hidden = !fromApp();"
+    ],
+    [
+     "  function aloud(note) {\n    cleanup(); mode = \"aloud\"; left = b.minSpeech ? Math.min(b.seconds, Math.max(60, b.minSpeech * 4)) : b.seconds; warn.textContent = note; warn.hidden = false; mic.className = \"mic wait\"; mic.hidden = false; retry.hidden = micMissing(); up.hidden = false; recB.hidden = !fromApp();\n    function dr() { mic.innerHTML = \"<span class='ic'>&#128483;&#65039;</span><span>Say it aloud now</span><span class='tm'>\" + fmt(left) + \"</span>\"; }\n    dr(); iv = setInterval(function () { left--; dr(); if (left <= 0) { clearInterval(iv); iv = null; finish(); noteNoVoice(); } }, 1000);\n  }",
+     "  function aloud(note) {\n    /* no \"say it aloud\" any more (Dec 28): a speaking task opens only with a recording, in the lesson or a file from the phone's recorder */\n    cleanup(); mode = \"blocked\"; warn.textContent = note + \" This task needs your voice: without a recording, Next stays locked.\"; warn.hidden = false; mic.hidden = true; retry.hidden = micMissing(); up.hidden = false; recB.hidden = !fromApp();\n  }"
+    ],
+    [
+     "warn.textContent = \"The recording page didn't open. Send a file from your phone, or say it aloud.\";",
+     "warn.textContent = \"The recording page didn't open. Send a file from your phone.\";"
+    ],
+    [
+     "aloud(\"I can't hear you. Check your microphone. Record on your phone and send it, or say your answer aloud.\");",
+     "aloud(\"I can't hear you. Check your microphone, or record on your phone and send it.\");"
+    ],
+    [
+     "Silent twice, or no microphone: say it aloud for a set time, and recording can be tried again. */",
+     "Silent twice, or no microphone: help for the microphone and a file from the phone's recorder; no recording, no Next. */"
+    ]
+   ]
+  },
+  {
+   "skip": "var NOREC_T",
+   "pairs": [
+    [
+     "function blockSay(b, id, scr) {",
+     "var NOREC_T = {\n  en: \"🎙️ This task needs your voice. Without a recording, Next stays locked.<br>If the microphone doesn't work, record on your phone with the button below and send it.\",\n  uz: \"🎙️ Bu topshiriq uchun ovozingiz kerak. Yozib olmasangiz, Next ochilmaydi.<br>Mikrofon ishlamasa, pastdagi tugma bilan telefoningizda yozib yuboring.\",\n  ru: \"🎙️ Для этого задания нужен ваш голос. Без записи Next не откроется.<br>Если микрофон не работает, запишите на телефон кнопкой ниже и отправьте.\",\n  tg: \"🎙️ Барои ин супориш овози шумо лозим аст. Бе сабт Next кушода намешавад.<br>Агар микрофон кор накунад, бо тугмаи поён дар телефон сабт карда фиристед.\"\n};\nfunction blockSay(b, id, scr) {"
+    ],
+    [
+     "cleanup(); mode = \"blocked\"; warn.textContent = note + \" This task needs your voice: without a recording, Next stays locked.\"; warn.hidden = false;",
+     "cleanup(); mode = \"blocked\"; warn.innerHTML = NOREC_T[st.lang] || NOREC_T.en; warn.hidden = false;"
     ]
    ]
   }

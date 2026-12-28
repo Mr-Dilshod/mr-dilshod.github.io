@@ -524,9 +524,15 @@ function helpBox(i) {
   };
   return wrap;
 }
+var NOREC_T = {
+  en: "🎙️ This task needs your voice. Without a recording, Next stays locked.<br>If the microphone doesn't work, record on your phone with the button below and send it.",
+  uz: "🎙️ Bu topshiriq uchun ovozingiz kerak. Yozib olmasangiz, Next ochilmaydi.<br>Mikrofon ishlamasa, pastdagi tugma bilan telefoningizda yozib yuboring.",
+  ru: "🎙️ Для этого задания нужен ваш голос. Без записи Next не откроется.<br>Если микрофон не работает, запишите на телефон кнопкой ниже и отправьте.",
+  tg: "🎙️ Барои ин супориш овози шумо лозим аст. Бе сабт Next кушода намешавад.<br>Агар микрофон кор накунад, бо тугмаи поён дар телефон сабт карда фиристед."
+};
 function blockSay(b, id, scr) {
   /* The student records their voice. Next opens only after we really heard enough speech.
-     Too short: keep trying. Silent twice, or no microphone: say it aloud for a set time, and recording can be tried again. */
+     Too short: keep trying. Silent twice, or no microphone: help for the microphone and a file from the phone's recorder; no recording, no Next. */
   var sentLine = el("p", "sent"); sentLine.hidden = true;
   /* help for a microphone problem appears right here */
   var fx = el("div", "block"); fx.hidden = true;
@@ -542,7 +548,7 @@ function blockSay(b, id, scr) {
   function idle(txt) {
     mode = "idle"; mic.hidden = false; retry.hidden = true;
     if (micMissing()) { /* no microphone here: the phone's recorder comes first */
-      mic.className = "mic wait"; mic.innerHTML = "<span>Can't record? Tap here and say it aloud</span>"; up.hidden = false; recB.hidden = !fromApp();
+      mic.hidden = true; up.hidden = false; recB.hidden = !fromApp();
       if (fromApp() && !recFailed) { mic.hidden = true; up.hidden = true; } /* opened from Telegram: only the gold Record button */
       warn.textContent = fromApp() ? "Press the blue button. A recording page opens: speak there, and you come back here." : "This app can't use the microphone. Press the blue button and record with your phone's recorder."; warn.hidden = false;
       if (!fromApp() && fx.hidden) fxPut(inAppBrowser() ? "inapp" : "mic"); return;
@@ -552,9 +558,8 @@ function blockSay(b, id, scr) {
   function cleanup() { clearInterval(iv); iv = null; ms = null; if (ac) { try { ac.close(); } catch (e) {} ac = null; } }
   function finish() { fxOff(); st.r[id] = "done"; save(); mode = "done"; mic.hidden = true; warn.hidden = true; retry.hidden = true; up.hidden = true; recB.hidden = true; done.hidden = false; good(); scr.update(); }
   function aloud(note) {
-    cleanup(); mode = "aloud"; left = b.minSpeech ? Math.min(b.seconds, Math.max(60, b.minSpeech * 4)) : b.seconds; warn.textContent = note; warn.hidden = false; mic.className = "mic wait"; mic.hidden = false; retry.hidden = micMissing(); up.hidden = false; recB.hidden = !fromApp();
-    function dr() { mic.innerHTML = "<span class='ic'>&#128483;&#65039;</span><span>Say it aloud now</span><span class='tm'>" + fmt(left) + "</span>"; }
-    dr(); iv = setInterval(function () { left--; dr(); if (left <= 0) { clearInterval(iv); iv = null; finish(); noteNoVoice(); } }, 1000);
+    /* no "say it aloud" any more (Dec 28): a speaking task opens only with a recording, in the lesson or a file from the phone's recorder */
+    cleanup(); mode = "blocked"; warn.innerHTML = NOREC_T[st.lang] || NOREC_T.en; warn.hidden = false; mic.hidden = true; retry.hidden = micMissing(); up.hidden = false; recB.hidden = !fromApp();
   }
   function noteNoVoice() {
     /* the teacher can see that this student had no recording here */
@@ -577,7 +582,7 @@ function blockSay(b, id, scr) {
       finish(); sentLine.hidden = false; sentLine.textContent = d.sent ? "✓ Sent to Mr. Dilshod" : "✓ Recorded";
     };
     var w = window.open(REC_URL + "#" + encodeURIComponent(JSON.stringify({ id: rid, u: collectUrl(), l: LESSON.number, n: st.name, t: where, w: where, s: b.seconds, m: b.minSpeech || 0 })), "_blank");
-    if (!w) { recFailed = true; mic.hidden = false; up.hidden = false; warn.textContent = "The recording page didn't open. Send a file from your phone, or say it aloud."; warn.hidden = false; }
+    if (!w) { recFailed = true; mic.hidden = false; up.hidden = false; warn.textContent = "The recording page didn't open. Send a file from your phone."; warn.hidden = false; }
   };
   function start() {
     stopVoice();
@@ -614,7 +619,7 @@ function blockSay(b, id, scr) {
       miss();
       if (heard < 600) {
         silent++;
-        if (silent >= 2) { aloud("I can't hear you. Check your microphone. Record on your phone and send it, or say your answer aloud."); fxPut("silent"); return; }
+        if (silent >= 2) { aloud("I can't hear you. Check your microphone, or record on your phone and send it."); fxPut("silent"); return; }
         idle(); warn.textContent = "I can't hear you. Speak louder and try again."; warn.hidden = false; return;
       }
       /* speech was heard: one more try, then the recording is accepted, so nobody gets stuck */
