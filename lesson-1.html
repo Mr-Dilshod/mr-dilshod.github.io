@@ -694,7 +694,8 @@ function blockWrite(b, id, scr) {
   go.type = "button"; add.type = "submit"; fin.type = "button"; inp.id = "write-" + id.replace(/\W/g, "-"); inp.setAttribute("autocomplete", "off"); inp.setAttribute("autocapitalize", "off"); inp.spellcheck = false; inp.setAttribute("aria-label", "Your answer"); inp.placeholder = b.placeholder || "Type an answer";
   row.append(inp, add); row.hidden = true; warn.hidden = true; fin.hidden = true; model.hidden = true; sentLine.hidden = true;
   st.wm = st.wm || {};
-  var answers = (st.w[id] || []).slice(), marks = (st.wm[id] || []).slice(), spellTry = 0, iv = null, left = b.seconds;
+  st.wf = st.wf || {};
+  var answers = (st.w[id] || []).slice(), marks = (st.wm[id] || []).slice(), fixed = (st.wf[id] || []).slice(), spellTry = 0, spellWas = null, iv = null, left = b.seconds;
   /* what the examples look like: sentences? questions? (lists of single words stay free) */
   var exs = String(b.model || "").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "").split(/\n|; /).map(function (x) { return x.trim(); }).filter(Boolean);
   var wantSent = b.minWords > 1 || (exs.length > 0 && exs.every(function (x) { return /[A-Za-z0-9)'’"][.?!](\s|$)/.test(x) && x.split(/\s+/).length >= 3; }));
@@ -714,8 +715,15 @@ function blockWrite(b, id, scr) {
     if (answers.map(norm).indexOf(norm(v)) > -1) { if (!quiet) { warn.textContent = "You already have this one."; warn.hidden = false; } return false; }
     /* spelling: the first time, the wrong words are shown to fix; the second time the answer is saved with a mark for Mr. Dilshod */
     var sp = spellBad(v);
-    if (sp.length && !quiet && !spellTry) { spellTry = 1; warn.innerHTML = "✏️ Check the spelling: <b>" + esc(sp.join(", ")) + "</b><br>Fix it and press Add again."; warn.hidden = false; miss(); return false; }
-    spellTry = 0; answers.push(v); marks[answers.length - 1] = sp.join(", "); inp.value = ""; drawList(); st.w[id] = answers; st.wm[id] = marks; save();
+    if (sp.length && !quiet && !spellTry) { spellTry = 1; spellWas = { bad: sp, n: words.length, old: words.map(function (w) { return w.toLowerCase().replace(/[^a-z0-9']/g, ""); }) }; warn.innerHTML = "✏️ Check the spelling: <b>" + esc(sp.join(", ")) + "</b><br>Fix it and press Add again."; warn.hidden = false; miss(); return false; }
+    /* fixed after the warning? (same answer with the words corrected): Mr. Dilshod sees "[✓ fixed: …]" */
+    var fx = "";
+    if (spellTry && spellWas && !sp.length && Math.abs(words.length - spellWas.n) <= 1) {
+      var nw = words.map(function (w) { return w.toLowerCase().replace(/[^a-z0-9']/g, ""); });
+      var near = function (a, c) { if (Math.abs(a.length - c.length) > 2) return false; var d = [], i, j; for (j = 0; j <= c.length; j++) d[j] = j; for (i = 1; i <= a.length; i++) { var p = d[0]; d[0] = i; for (j = 1; j <= c.length; j++) { var t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === c[j - 1] ? 0 : 1)); p = t; } } return d[c.length] <= (a.length > 7 ? 3 : 2); };
+      if (spellWas.bad.every(function (x) { x = x.toLowerCase(); return nw.some(function (w) { return spellWas.old.indexOf(w) < 0 && near(x, w); }); })) fx = spellWas.bad.join(", ");
+    }
+    spellTry = 0; spellWas = null; answers.push(v); marks[answers.length - 1] = sp.join(", "); fixed[answers.length - 1] = fx; inp.value = ""; drawList(); st.w[id] = answers; st.wm[id] = marks; st.wf[id] = fixed; save();
     if (sp.length) { warn.innerHTML = "Saved, but it still has mistakes: <b>" + esc(sp.join(", ")) + "</b>. Mr. Dilshod will see them."; warn.hidden = false; } else { warn.hidden = true; beep(880, 80); }
     return true;
   }
@@ -724,7 +732,7 @@ function blockWrite(b, id, scr) {
     go.hidden = true; warn.hidden = true; if (b.model) model.hidden = false; st.r[id] = "done"; st.w[id] = answers; good(); save(); scr.update();
     if (collectUrl()) {
       sentLine.hidden = false; sentLine.textContent = "Sending to Mr. Dilshod…";
-      outbox.push({ data: { kind: "text", lesson: LESSON.number, name: st.name, lang: langName(), task: b.task, answers: answers.map(function (a, i) { return marks[i] ? a + " [⚠ spelling: " + marks[i] + "]" : a; }).join("; "), count: answers.length, time: stamp().replace(/ (\d\d)-(\d\d)-(\d\d)$/, " $1:$2:$3") }, ok: function () { sentLine.textContent = "✓ Sent to Mr. Dilshod"; }, fail: function () { sentLine.textContent = "No internet. It will be sent when you are back online."; } }); flush();
+      outbox.push({ data: { kind: "text", lesson: LESSON.number, name: st.name, lang: langName(), task: b.task, answers: answers.map(function (a, i) { return marks[i] ? a + " [⚠ spelling: " + marks[i] + "]" : fixed[i] ? a + " [✓ fixed: " + fixed[i] + "]" : a; }).join("; "), count: answers.length, time: stamp().replace(/ (\d\d)-(\d\d)-(\d\d)$/, " $1:$2:$3") }, ok: function () { sentLine.textContent = "✓ Sent to Mr. Dilshod"; }, fail: function () { sentLine.textContent = "No internet. It will be sent when you are back online."; } }); flush();
     }
   }
   function end() {
