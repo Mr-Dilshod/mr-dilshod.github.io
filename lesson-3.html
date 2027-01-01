@@ -793,9 +793,9 @@ function blockWrite(b, id, scr) {
     if (sp.length && !quiet) {
       spellTry++;
       if (spellTry === 1) { spellWas = { bad: sp, n: words.length, old: words.map(function (w) { return w.toLowerCase().replace(/[^a-z0-9']/g, ""); }) }; warn.innerHTML = "✏️ Check the spelling: <b>" + esc(sp.join(", ")) + "</b><br>Fix it and press Add again."; warn.hidden = false; miss(); return false; }
-      /* second try and later: the right word is shown, the student types it in himself (a word with no hint passes on the third try) */
+      /* second try and later: the right word is shown, the student types it in himself (a word with a hint must be typed right; a word with no hint passes on the third try) */
       var hs = sp.map(function (x) { return [x, spellHint(x)]; }), known = hs.filter(function (h) { return h[1]; });
-      if (spellTry < 6 && (known.length || spellTry < 3)) {
+      if (known.length || spellTry < 3) {
         known.forEach(function (h) { spellHelp[h[0].toLowerCase()] = h[0] + " → " + h[1]; });
         warn.innerHTML = "✏️ Check the spelling:<br>" + hs.map(function (h) { return h[1] ? "<s>" + esc(h[0]) + "</s> → <b>" + esc(h[1]) + "</b>" : "<b>" + esc(h[0]) + "</b> ❓"; }).join("<br>") + "<br>" + (known.length ? "Type the right word yourself and press Add again." : "Check it and press Add again.");
         warn.hidden = false; miss(); return false;
