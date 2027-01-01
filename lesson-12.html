@@ -716,7 +716,7 @@ function spellHint(t) {
   for (var w in W) {
     if (w.charCodeAt(0) < 97 || Math.abs(w.length - L) > max) continue;
     var dd = spellDist(lw, w, max); if (dd > max) continue;
-    var r = R[w], common = !!r || !!OWN[w];
+    var r = R[w], common = !!r || !!OWN[w] || !!SPELL_CAPS[w];
     if (dd === 2 && !common) continue;
     if (cap && (dd > 1 || !common)) continue;
     var s = dd * 10 - (OWN[w] ? 1 : 0) - (r ? 6 - 1.5 * Math.log(r) / Math.LN10 : 0) - (w.charAt(0) === lw.charAt(0) ? 1 : 0) - (w.length > L ? 0.7 : 0);
@@ -728,15 +728,17 @@ function spellHint(t) {
     for (var k = 1; k < L; k++) {
       var a = lw.slice(0, k), b = lw.slice(k);
       if (b.length < 2 || !R[b] || !(R[a] && a.length > 1 || a === "a" || a === "i")) continue;
-      var rr = Math.log(R[a] || 1) + Math.log(R[b]); if (rr < sr) { sr = rr; sp = (a === "i" ? "I" : a) + " " + b; }
+      var rr = Math.log(R[a] || 1) + Math.log(R[b]); if (rr < sr) { sr = rr; sp = (a === "i" ? "I" : spellCapWord(a)) + " " + spellCapWord(b); }
     }
     if (sp) return up(sp);
   }
-  return best ? up(best) + suf : "";
+  return best ? (SPELL_CAPS[best] ? spellCapWord(best) : up(best)) + suf : "";
 }
 /* words that always start with a capital letter: months, days, languages, nationalities, countries, cities (Jan 2) */
 var SPELL_CAPS = Object.create(null);
 "january february april june july august september october november december monday tuesday wednesday thursday friday saturday sunday english russian uzbek tajik uzbekistani tajikistani american british french spanish german chinese italian japanese korean arabic turkish uzbekistan tajikistan russia america england britain spain france germany china italy japan korea kazakhstan samarkand tashkent bukhara london moscow paris".split(" ").forEach(function (w) { SPELL_CAPS[w] = 1; });
+/* a hint for "januar" must be "January", not "january" */
+function spellCapWord(w) { return SPELL_CAPS[w] ? w.charAt(0).toUpperCase() + w.slice(1) : w; }
 function spellCap(w, v, i, n) {
   if (SPELL_CAPS[w]) return true;
   if (w !== "may" && w !== "march") return false;
