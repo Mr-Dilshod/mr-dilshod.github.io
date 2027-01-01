@@ -703,6 +703,7 @@ function spellHint(t) {
   function up(x) { return cap && x.charAt(0) !== "I" ? x.charAt(0).toUpperCase() + x.slice(1) : x; }
   var lw = t.toLowerCase();
   if (SPELL_FIX[lw]) return up(SPELL_FIX[lw]);
+  if (/^[a-z]/.test(t) && (SPELL_CAPS[lw.replace(/'s$/, "")] || /^(may|march)$/.test(lw))) return t.charAt(0).toUpperCase() + t.slice(1);
   var neg = /n't$/.test(lw), suf = "";
   if (neg) {
     var NEG = ["don't", "doesn't", "didn't", "isn't", "aren't", "wasn't", "weren't", "can't", "won't", "couldn't", "wouldn't", "shouldn't", "haven't", "hasn't", "hadn't", "mustn't"], nb = "", nd = 9;
@@ -733,6 +734,17 @@ function spellHint(t) {
   }
   return best ? up(best) + suf : "";
 }
+/* words that always start with a capital letter: months, days, languages, nationalities, countries, cities (Jan 2) */
+var SPELL_CAPS = Object.create(null);
+"january february april june july august september october november december monday tuesday wednesday thursday friday saturday sunday english russian uzbek tajik uzbekistani tajikistani american british french spanish german chinese italian japanese korean arabic turkish uzbekistan tajikistan russia america england britain spain france germany china italy japan korea kazakhstan samarkand tashkent bukhara london moscow paris".split(" ").forEach(function (w) { SPELL_CAPS[w] = 1; });
+function spellCap(w, v, i, n) {
+  if (SPELL_CAPS[w]) return true;
+  if (w !== "may" && w !== "march") return false;
+  /* "may" and "march" are also ordinary words: a capital is needed when they stand alone, next to a number or another month, or after in/of/since... */
+  if (v.trim().split(/\s+/).length === 1) return true;
+  var bf = (v.slice(0, i).trim().split(/\s+/).pop() || "").toLowerCase().replace(/[^a-z0-9]/g, ""), af = (v.slice(i + n).trim().split(/\s+/)[0] || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  return /^\d/.test(bf) || /^\d/.test(af) || SPELL_CAPS[bf] === 1 && /ber$|uary$|^(april|june|july|august)$/.test(bf) || /ber$|uary$|^(april|june|july|august|march|may)$/.test(af) || /^(in|of|since|until|till|from|early|late|next|last|every|each)$/.test(bf);
+}
 function spellBad(v) {
   var W = spellWords(), bad = [], re = /\d+[A-Za-z]+|[A-Za-z][A-Za-z'’]*/g, m;
   while ((m = re.exec(v))) {
@@ -742,7 +754,8 @@ function spellBad(v) {
       var o = /^(\d+)(st|nd|rd|th)$/i.exec(t);
       if (!o) ok = true;
       else { var n = +o[1], s = n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"; ok = o[2].toLowerCase() === s; }
-    } else if (t === "I" || t === "a" || t === "A" || lw === "o'clock") ok = true;
+    } else if (/^[a-z]/.test(t) && spellCap(lw.replace(/'s$/, ""), v, m.index, t.length)) ok = false;
+    else if (t === "I" || t === "a" || t === "A" || lw === "o'clock") ok = true;
     else if (lw.length > 1) {
       var base = lw, neg = /n't$/.test(lw);
       if (neg) { base = { ca: "can", wo: "will", sha: "shall" }[lw.slice(0, -3)] || lw.slice(0, -3); ok = /^(do|does|did|is|are|was|were|have|has|had|can|could|will|would|should|shall|must|need|might)$/.test(base); }
