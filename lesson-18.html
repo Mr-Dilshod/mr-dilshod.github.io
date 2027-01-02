@@ -712,16 +712,22 @@ function spellHint(t) {
   }
   var sm = /^(.+?)('(?:s|m|re|ve|ll|d))$/.exec(lw);
   if (sm) { lw = sm[1]; suf = sm[2]; }
-  var L = lw.length, max = L <= 4 ? 1 : 2, best = "", bs = 1e9, bd = 9;
+  var L = lw.length, max = L <= 4 ? 1 : 2, best = "", bs = 1e9, bd = 9, best2 = "", bs2 = 1e9;
+  /* a missing or extra double letter is the commonest slip ("cofe" -> coffee, "hapy" -> happy): such a word counts as almost right (Jan 2) */
+  var dbl = function (x) { return x.replace(/(.)\1+/g, "$1"); }, lc = dbl(lw);
   for (var w in W) {
-    if (w.charCodeAt(0) < 97 || Math.abs(w.length - L) > max) continue;
-    var dd = spellDist(lw, w, max); if (dd > max) continue;
+    if (w.charCodeAt(0) < 97 || Math.abs(w.length - L) > 2) continue;
+    var same = dbl(w) === lc;
+    if (!same && Math.abs(w.length - L) > max) continue;
+    var dd = same ? 0.6 : spellDist(lw, w, max); if (dd > max) continue;
     var r = R[w], common = !!r || !!OWN[w] || !!SPELL_CAPS[w];
     if (dd === 2 && !common) continue;
     if (cap && (dd > 1 || !common)) continue;
     var s = dd * 10 - (OWN[w] ? 1 : 0) - (r ? 6 - 1.5 * Math.log(r) / Math.LN10 : 0) - (w.charAt(0) === lw.charAt(0) ? 1 : 0) - (w.length > L ? 0.7 : 0);
-    if (s < bs) { bs = s; best = w; bd = dd; }
+    if (s < bs) { best2 = best; bs2 = bs; bs = s; best = w; bd = dd; } else if (s < bs2) { bs2 = s; best2 = w; }
   }
+  /* two close guesses: show both, the student picks the one that was meant ("gey" -> get or grey) */
+  if (best && best2 && bd >= 1 && bs2 - bs < 2) best = best + " or " + best2;
   /* two words written as one: "interviewson" -> "interviews on" */
   if (bd >= 2 && L >= 4 && !suf) {
     var sp = "", sr = 1e9;
@@ -732,7 +738,7 @@ function spellHint(t) {
     }
     if (sp) return up(sp);
   }
-  return best ? (SPELL_CAPS[best] ? spellCapWord(best) : up(best)) + suf : "";
+  return best ? best.split(" or ").map(function (x) { return (SPELL_CAPS[x] ? spellCapWord(x) : up(x)) + suf; }).join(" or ") : "";
 }
 /* words that always start with a capital letter: months, days, languages, nationalities, countries, cities (Jan 2) */
 var SPELL_CAPS = Object.create(null);
@@ -812,7 +818,7 @@ function blockWrite(b, id, scr) {
       var hs = sp.map(function (x) { return [x, spellHint(x)]; }), known = hs.filter(function (h) { return h[1]; });
       if (known.length || spellTry < 3) {
         known.forEach(function (h) { spellHelp[h[0].toLowerCase()] = h[0] + " → " + h[1]; });
-        warn.innerHTML = "✏️ Check the spelling:<br>" + hs.map(function (h) { return h[1] ? "<s>" + esc(h[0]) + "</s> → <b>" + esc(h[1]) + "</b>" : "<b>" + esc(h[0]) + "</b> ❓"; }).join("<br>") + "<br>" + (known.length ? "Type the right word yourself and press Add again." : "Check it and press Add again.");
+        warn.innerHTML = "✏️ Check the spelling:<br>" + hs.map(function (h) { return h[1] ? "<s>" + esc(h[0]) + "</s> → <b>" + esc(h[1]).split(" or ").join("</b> or <b>") + "</b>" : "<b>" + esc(h[0]) + "</b> ❓"; }).join("<br>") + "<br>" + (known.length ? "Type the right word yourself and press Add again." : "Check it and press Add again.");
         warn.hidden = false; miss(); return false;
       }
     }
